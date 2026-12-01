@@ -17,8 +17,7 @@ window.ITEMS = [
     "type": "슬라이드",
     "tags": [],
     "date": "2026-11-25",
-    "thumb": "thumbs/a-20261125-1t66ai.jpg",
-    "hidden": true
+    "thumb": "thumbs/a-20261125-1t66ai.jpg"
   },
   {
     "href": "ai-briefing-2026-11-w4-report/",
