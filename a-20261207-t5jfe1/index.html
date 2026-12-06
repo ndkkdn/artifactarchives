@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AI 비서·에이전트 개인정보, 보안 논란 정리 (2026.12.04)</title>
+<meta name="description" content="피클, 메타 뮤즈, OpenAI 닷츠 및 주요 AI 비서 서비스의 개인정보·보안 사건, 업체 대응, 구조적 위험과 대응 방향 정리">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0c1524; --bg-2: #122038; --card: rgba(243, 239, 228, .045); --card-2: rgba(243, 239, 228, .08);
+    --line: rgba(243, 239, 228, .12); --ink: #f3efe4; --ink-2: rgba(243, 239, 228, .72); --ink-3: rgba(243, 239, 228, .44);
+    --gold: #d5a844; --coral: #f0542a; --blue: #6aa8ff; --green: #4cc38a; --red: #ff6b6b; --violet: #a98bff;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden; }
+  body { font-family: "Pretendard Variable", Pretendard, Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .en { font-family: Inter, "Pretendard Variable", sans-serif; }
+  #bgfx { position: fixed; inset: 0; width: 100%; height: 100%; }
+
+  /* ── fixed 1600×900 stage, scaled to fit ── */
+  .deck { position: fixed; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; }
+  .slide {
+    position: absolute; inset: 0; padding: 92px 110px 96px; display: flex; flex-direction: column;
+    opacity: 0; visibility: hidden; transform: translateX(40px); transition: opacity .5s var(--ease), transform .6s var(--ease), visibility 0s .6s;
+  }
+  .slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .5s var(--ease), transform .6s var(--ease); }
+  .slide.is-past { transform: translateX(-40px); }
+
+  /* ── entrance choreography ── */
+  .slide [data-a] { opacity: 0; }
+  .slide.is-active [data-a] { animation: var(--anim, rise) .8s var(--ease) both; animation-delay: calc(140ms + var(--d, 0) * 110ms); }
+  [data-a="fade"] { --anim: fade; } [data-a="left"] { --anim: fromLeft; } [data-a="right"] { --anim: fromRight; } [data-a="pop"] { --anim: pop; }
+  @keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes fromLeft { from { opacity: 0; transform: translateX(-40px); } to { opacity: 1; transform: none; } }
+  @keyframes fromRight { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(.85); } 70% { opacity: 1; transform: scale(1.03); } 100% { opacity: 1; transform: none; } }
+
+  /* ── typography & base primitives ── */
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font: 600 18px/1 Inter, "Pretendard Variable", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .kicker::before { content: ""; width: 28px; height: 2px; background: currentColor; }
+  h1, h2, h3 { margin: 0; font-weight: 700; letter-spacing: -.035em; }
+  @font-face { font-family: "Paperlogy"; font-weight: 700; font-style: normal; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Paperlogy"; font-weight: 800; font-style: normal; font-display: swap; src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2") format("woff2"); }
+  h1, h2 { font-family: "Paperlogy", "Pretendard Variable", Pretendard, Inter, sans-serif; letter-spacing: -.03em; }
+  h1 { font-weight: 800; }
+  h2 { font-size: 54px; line-height: 1.18; margin-top: 16px; }
+  h2 em, h1 em { font-style: normal; color: var(--gold); }
+  .lead { font-size: 25px; line-height: 1.6; color: var(--ink-2); margin: 18px 0 0; max-width: 1180px; }
+  .lead b, .body b { color: var(--ink); font-weight: 600; }
+  .body { font-size: 21px; line-height: 1.6; color: var(--ink-2); margin: 0; }
+  .small { font-size: 16px; color: var(--ink-3); line-height: 1.55; }
+  .small b { color: var(--ink-2); }
+  .chip { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-size: 18px; color: var(--ink-2); white-space: nowrap; }
+  .chip.gold { color: #1b1606; background: var(--gold); border-color: transparent; font-weight: 600; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 26px 28px; }
+  .card h3 { font-size: 25px; letter-spacing: -.025em; }
+  .card .num { font: 700 14px/1.3 "JetBrains Mono", "Pretendard Variable", monospace; color: var(--gold); letter-spacing: .06em; }
+  .card p { margin: 10px 0 0; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+  .card p b, .card li b { color: var(--ink); font-weight: 600; }
+  .card ul { margin: 10px 0 0; padding-left: 20px; font-size: 18px; line-height: 1.55; color: var(--ink-2); }
+  .card li + li { margin-top: 6px; }
+  .card code, .ftab code { font: 600 14.5px "JetBrains Mono", monospace; color: var(--gold); background: rgba(213,168,68,.12); padding: 1px 6px; border-radius: 6px; }
+
+  .row { display: flex; gap: 28px; }
+  .grow { flex: 1; min-width: 0; }
+  .cols { display: grid; gap: 22px; }
+  .c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .c3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .c5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .src { position: absolute; left: 110px; bottom: 44px; font-size: 15px; color: var(--ink-3); max-width: 960px; }
+
+  /* ── semantic badges & tinted cards ── */
+  .badge { display: inline-flex; align-items: center; gap: 6px; font: 700 14px/1.2 "Pretendard Variable", Inter, sans-serif; letter-spacing: .02em; padding: 5px 11px; border-radius: 999px; white-space: nowrap; vertical-align: middle; }
+  .badge.ok { background: rgba(76,195,138,.16); color: var(--green); border: 1px solid rgba(76,195,138,.45); }
+  .badge.ok::before { content: "✓"; }
+  .badge.judge { background: rgba(213,168,68,.16); color: var(--gold); border: 1px solid rgba(213,168,68,.5); }
+  .badge.judge::before { content: "◆"; font-size: 11px; }
+  .badge.vendor { background: rgba(106,168,255,.14); color: var(--blue); border: 1px solid rgba(106,168,255,.45); }
+  .badge.vendor::before { content: "!"; font-weight: 800; }
+  .badge.warn { background: rgba(240,84,42,.14); color: #ff8a63; border: 1px solid rgba(240,84,42,.5); }
+  .badge.warn::before { content: "⚠"; font-size: 12px; }
+  .card.ok { border-color: rgba(76,195,138,.45); background: linear-gradient(160deg, rgba(76,195,138,.10), rgba(76,195,138,.02)); }
+  .card.judge { border-color: rgba(213,168,68,.55); background: linear-gradient(160deg, rgba(213,168,68,.14), rgba(213,168,68,.02)); }
+  .card.vendor { border-color: rgba(106,168,255,.4); background: linear-gradient(160deg, rgba(106,168,255,.08), rgba(106,168,255,.01)); }
+  .card.hotc { border-color: rgba(240,84,42,.45); background: rgba(240,84,42,.06); }
+
+  /* ── chrome & HUD ── */
+  .progress { position: fixed; left: 0; top: 0; height: 3px; background: var(--gold); width: 0; transition: width .5s var(--ease); z-index: 5; }
+  .hud { position: fixed; right: max(18px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 8px; align-items: center; z-index: 5; }
+  .hud button, .hud a { appearance: none; border: 0; height: 38px; min-width: 38px; padding: 0 12px; border-radius: 999px; background: rgba(243,239,228,.08); color: var(--ink-2);
+    font: 500 14px Inter, "Pretendard Variable", sans-serif; cursor: pointer; display: inline-grid; place-items: center; text-decoration: none; backdrop-filter: blur(8px); }
+  .hud button:hover, .hud a:hover { background: rgba(243,239,228,.16); color: var(--ink); }
+  .hud #firstBtn { padding: 0 10px; }
+  .hud #firstBtn:disabled { opacity: .35; cursor: default; background: rgba(243,239,228,.04); }
+  .hud .count { font: 500 14px "JetBrains Mono", monospace; color: var(--ink-3); padding: 0 6px; white-space: nowrap; }
+  .notes { position: fixed; left: 50%; bottom: 70px; transform: translateX(-50%); width: min(920px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; z-index: 6; display: none;
+    background: rgba(8, 14, 26, .94); border: 1px solid var(--line); border-radius: 16px; padding: 18px 22px; font-size: 16px; line-height: 1.65; color: var(--ink-2); }
+  .notes.show { display: block; }
+  .notes b { color: var(--gold); font-weight: 600; margin-right: 6px; }
+  :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+  /* ── glossary strip ── */
+  .gloss { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 14.5px; line-height: 1.5; color: var(--ink-3); position: relative; z-index: 1; }
+  .gloss span { max-width: 100%; }
+  .gloss b { font: 700 13.5px "JetBrains Mono", monospace; color: var(--gold); margin-right: 8px; }
+  .gloss em { font-style: normal; color: var(--ink-2); }
+  .slide:has(.src) .gloss { margin-bottom: 12px; }
+
+  /* ── components ── */
+  .s-title { justify-content: center; }
+  .s-title h1 { font-size: 92px; line-height: 1.12; margin-top: 26px; }
+  .s-title .lead { font-size: 28px; margin-top: 28px; }
+  .s-title .chips { display: flex; gap: 12px; margin-top: 48px; flex-wrap: wrap; }
+  .s-title .date { position: absolute; right: 110px; top: 92px; font: 500 18px "JetBrains Mono", "Pretendard Variable", monospace; color: var(--ink-3); }
+
+  .shift { display: grid; grid-template-columns: 1fr 110px 1fr 110px 1fr; align-items: center; margin-top: 56px; }
+  .stage-card { padding: 32px 28px; min-height: 290px; display: flex; flex-direction: column; gap: 14px; position: relative; }
+  .stage-card .ic { width: 60px; height: 60px; border-radius: 16px; display: grid; place-items: center; background: var(--card-2); font-size: 30px; }
+  .stage-card h3 { font-size: 28px; line-height: 1.3; }
+  .stage-card.hot { border-color: rgba(213,168,68,.6); background: linear-gradient(160deg, rgba(213,168,68,.16), rgba(213,168,68,.03)); box-shadow: 0 30px 80px -30px rgba(213,168,68,.35); }
+  .stage-card.hot .ic { background: var(--gold); }
+  .flow { position: relative; height: 4px; background: var(--line); border-radius: 2px; margin: 0 12px; overflow: hidden; }
+  .flow::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -40%; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .is-active .flow::after { animation: flowPulse 1.8s linear infinite; animation-delay: var(--fd, 0s); }
+  .flow::before { content: ""; position: absolute; right: -2px; top: -7px; border: 9px solid transparent; border-left-color: var(--ink-3); }
+  @keyframes flowPulse { to { left: 100%; } }
+
+  .agenda { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin: 28px 0 0; padding: 0; }
+  .agenda li { list-style: none; display: flex; gap: 22px; align-items: baseline; padding: 16px 0; border-bottom: 1px solid var(--line); }
+  .agenda .n { font: 700 21px "JetBrains Mono", monospace; color: var(--gold); width: 38px; flex: none; }
+  .agenda .t { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
+  .agenda .d { font-size: 17px; color: var(--ink-3); margin-top: 5px; }
+  .agenda li.warn .n, .agenda li.warn .t { color: var(--coral); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 15px; color: var(--ink-3); margin-top: 20px; align-items: center; }
+
+  .ftab { display: grid; grid-template-columns: 135px 125px minmax(0, 1fr); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .ftab > div { padding: 11px 14px; font-size: 16.5px; line-height: 1.4; color: var(--ink-2); border-bottom: 1px solid var(--line); background: var(--card); display: flex; align-items: center; }
+  .ftab > div.h { font-weight: 700; color: var(--ink); background: var(--card-2); font-size: 15px; }
+  .ftab > div.rh { color: var(--ink); font-weight: 600; }
+  .ftab > div:nth-last-child(-n+3) { border-bottom: 0; }
+  .ftab .badge { font-size: 13px; padding: 3px 8px; }
+  .ftab.k4 { grid-template-columns: 230px 150px 480px minmax(0, 1fr); }
+  .ftab.k4 > div:nth-last-child(-n+3) { border-bottom: 1px solid var(--line); }
+  .ftab.k4 > div:nth-last-child(-n+4) { border-bottom: 0; }
+  .ftab.k4 > div { font-size: 17px; padding: 13px 16px; }
+
+  .pcases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+  .pcases .case { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 20px 22px; }
+  .pcases .case.hot { background: rgba(213,168,68,.10); border-color: rgba(213,168,68,.5); box-shadow: 0 24px 60px -34px rgba(213,168,68,.7); }
+  .pcases .ic { font-size: 24px; width: 44px; height: 44px; line-height: 44px; text-align: center; border-radius: 12px; background: rgba(255,255,255,.05); }
+  .pcases h3 { font-size: 21.5px; letter-spacing: -.025em; margin: 12px 0 6px; }
+  .pcases .hot h3 { color: var(--gold); }
+  .pcases p { margin: 0; font-size: 16.5px; line-height: 1.55; color: var(--ink-2); }
+  .pcases p b { color: var(--ink); }
+  .vsbar { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px 22px; border-radius: 16px; border: 1px dashed rgba(213,168,68,.55); font-size: 17.5px; color: var(--ink-2); }
+  .vsbar b { flex: none; padding: 3px 12px; border-radius: 999px; background: var(--gold); color: #1b1606; font-size: 14.5px; }
+  .vsbar em { font-style: normal; color: var(--ink); font-weight: 700; }
+  .vsbar .sep { width: 1px; align-self: stretch; background: var(--line); }
+
+  .ftable { display: grid; grid-template-columns: 160px repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+  .ftable .h { padding: 18px 20px; border-radius: 18px; font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+  .ftable .h small { display: block; font: 600 13.5px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: 5px; }
+  .ftable .g { background: rgba(106,168,255,.14); border: 1px solid rgba(106,168,255,.4); }
+  .ftable .o { background: rgba(76,195,138,.12); border: 1px solid rgba(76,195,138,.4); }
+  .ftable .a { background: rgba(213,168,68,.14); border: 1px solid rgba(213,168,68,.5); }
+  .ftable .rh { font-size: 18px; color: var(--ink-3); padding: 18px 6px; font-weight: 600; display: flex; align-items: center; }
+  .ftable .c { padding: 16px 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 18px; line-height: 1.5; color: var(--ink-2); }
+  .ftable .c b { color: var(--ink); }
+
+  .wflow { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; margin-top: 24px; }
+  .wstep { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; transition: border-color .35s, background .35s, box-shadow .35s; }
+  .wstep .ic { font-size: 26px; }
+  .wstep h3 { font-size: 21px; margin-top: 8px; }
+  .wstep p { margin: 8px 0 0; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+  .wstep .tok { font: 600 13.5px "JetBrains Mono", monospace; color: var(--gold); margin-top: 10px; display: inline-block; padding: 3px 9px; border-radius: 6px; background: rgba(213,168,68,.12); }
+  .wstep.on { border-color: rgba(213,168,68,.75); background: rgba(213,168,68,.12); box-shadow: 0 20px 50px -28px rgba(213,168,68,.8); }
+  .wflow .ar { display: grid; place-items: center; color: var(--ink-3); font-size: 24px; transition: color .3s; }
+  .wflow .ar.on { color: var(--gold); }
+  .warn-grid { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .warn-grid .card { border-color: rgba(240,84,42,.38); background: rgba(240,84,42,.06); padding: 18px 22px; }
+  .warn-grid .card h3 { font-size: 19.5px; color: var(--coral); }
+  .warn-grid .card p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.55; }
+
+  .chsum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .chsum .cs { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+  .chsum .cs .n { font: 800 32px Inter, sans-serif; color: var(--gold); line-height: 1; }
+  .chsum .cs h3 { margin: 0; font-size: 21px; }
+  .chsum .cs ul { margin: 4px 0 0; padding-left: 18px; flex: 1; }
+  .chsum .cs li { font-size: 15.5px; line-height: 1.45; color: var(--ink-2); margin-bottom: 6px; }
+  .chsum .cs .badge { align-self: flex-start; font-size: 13px; }
+  .nextchk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 18px; border-radius: 16px; border: 1px dashed rgba(213,168,68,.5); }
+  .nextchk > b { color: var(--gold); font-size: 17px; margin-right: 6px; }
+  .nextchk span { font-size: 15.5px; color: var(--ink-2); padding: 6px 12px; border-radius: 999px; background: var(--card-2); }
+  .nextchk span em { font-style: normal; font: 700 14px "JetBrains Mono", monospace; color: var(--ink); margin-right: 6px; }
+
+  /* ── responsive ── */
+  html.portrait .hud #fsBtn { display: none; }
+  html.short .hud { bottom: max(8px, env(safe-area-inset-bottom)); gap: 6px; }
+  html.short .hud button, html.short .hud a { height: 34px; min-width: 34px; }
+  html.short .notes { bottom: 52px; }
+  html.portrait .hud { left: max(10px, env(safe-area-inset-left)); right: max(10px, env(safe-area-inset-right)); justify-content: center; gap: 6px; }
+  html.portrait .hud button, html.portrait .hud a { height: 40px; min-width: 40px; }
+  html.portrait .slide { padding: 64px 40px 140px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: none; justify-content: flex-start; }
+  html.portrait .slide::-webkit-scrollbar { display: none; }
+  html.portrait .s-title { justify-content: center; }
+  html.portrait .kicker { font-size: 15px; }
+  html.portrait h2 { font-size: 38px; line-height: 1.24; margin-top: 14px; }
+  html.portrait .lead { font-size: 20px; margin-top: 14px; }
+  html.portrait .body { font-size: 18px; }
+  html.portrait .small { font-size: 15px; }
+  html.portrait .chip { font-size: 15px; padding: 6px 12px; }
+  html.portrait .card { padding: 18px 20px; border-radius: 18px; }
+  html.portrait .card h3 { font-size: 21px; }
+  html.portrait .card p, html.portrait .card ul { font-size: 16px; }
+  html.portrait .row { flex-direction: column; gap: 16px; }
+  html.portrait .row > * { width: auto !important; }
+  html.portrait .cols { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  html.portrait .src { position: static; margin-top: 18px; font-size: 13px; }
+  html.portrait .gloss { font-size: 14.5px; gap: 6px 18px; padding-top: 12px; margin-top: 24px; }
+  html.portrait .gloss b { font-size: 13.5px; }
+  html.portrait .gloss span { display: block; }
+  html.portrait .slide:has(.src) .gloss { margin-bottom: 0; }
+  html.portrait .badge { font-size: 13px; padding: 4px 9px; }
+  html.portrait .s-title h1 { font-size: 56px; }
+  html.portrait .s-title .lead { font-size: 20px; margin-top: 22px; }
+  html.portrait .s-title .chips { gap: 8px; margin-top: 30px; }
+  html.portrait .s-title .date { right: 40px; top: 64px; font-size: 15px; }
+  html.portrait .shift { grid-template-columns: minmax(0, 1fr); margin-top: 24px; }
+  html.portrait .stage-card { min-height: 0; padding: 20px 22px; gap: 10px; }
+  html.portrait .flow { width: 4px; height: 34px; margin: 6px auto; }
+  html.portrait .flow::after { width: 100%; height: 40%; left: 0; top: -40%; background: linear-gradient(180deg, transparent, var(--gold), transparent); }
+  html.portrait .is-active .flow::after { animation-name: flowDown; }
+  html.portrait .flow::before { right: auto; left: -7px; top: auto; bottom: -2px; border-left-color: transparent; border-top-color: var(--ink-3); }
+  @keyframes flowDown { to { top: 100%; } }
+  html.portrait .agenda { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+  html.portrait .agenda li { padding: 12px 0; gap: 14px; }
+  html.portrait .agenda .n { font-size: 16px; width: 28px; }
+  html.portrait .agenda .t { font-size: 22px; }
+  html.portrait .agenda .d { font-size: 15px; }
+  html.portrait .ftab { grid-template-columns: 96px 104px minmax(0, 1fr); }
+  html.portrait .ftab > div { font-size: 13.5px; padding: 8px 9px; }
+  html.portrait .ftab.k4 { grid-template-columns: 100px 100px minmax(0, 1fr); }
+  html.portrait .ftab.k4 > div { font-size: 13.5px; padding: 8px; }
+  html.portrait .pcases { grid-template-columns: 1fr; gap: 12px; }
+  html.portrait .ftable { grid-template-columns: 64px repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html.portrait .ftable .h { padding: 12px; font-size: 15px; }
+  html.portrait .ftable .c { padding: 12px; font-size: 14px; }
+  html.portrait .wflow { grid-template-columns: minmax(0, 1fr); }
+  html.portrait .wflow .ar { height: 28px; width: 28px; margin: 0 auto; transform: rotate(90deg); }
+  html.portrait .warn-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  html.portrait .chsum { grid-template-columns: 1fr; gap: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slide, .slide [data-a], .slide.is-active [data-a] { animation: none !important; transition: none !important; opacity: 1; transform: none; }
+    .slide:not(.is-active) { opacity: 0; }
+    *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; transition-duration: .001s !important; transition-delay: 0s !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="bgfx" aria-hidden="true"></canvas>
+<div class="progress" id="progress"></div>
+
+<main class="deck" id="deck">
+
+  <!-- 1. Title -->
+  <section class="slide s-title" data-notes="2026년 12월 4일 기준으로 피클, 메타 뮤즈, OpenAI 닷츠 및 주요 AI 비서 서비스의 개인정보·보안 논란을 보도된 사실과 분석으로 구분해 정리한 브리핑입니다.">
+    <div class="date" data-a="fade" style="--d:0">2026. 12. 04 기준</div>
+    <span class="kicker" data-a style="--d:1">AI AGENT PRIVACY &amp; SECURITY BRIEFING</span>
+    <h1 data-a style="--d:2">AI 비서·에이전트<br><em>개인정보·보안</em> 논란 정리</h1>
+    <p class="lead" data-a style="--d:3">피클 · 뮤즈 · 닷츠와 주요 AI 비서 서비스의 <b>보도된 사건</b>, <b>업체 대응</b>, 그리고 <b>AI 바깥의 통제</b> 쟁점</p>
+    <div class="chips" data-a style="--d:4">
+      <span class="chip gold">피클 (Pickle)</span>
+      <span class="chip">메타 뮤즈 (Muse)</span>
+      <span class="chip">OpenAI 닷츠 (Dots)</span>
+      <span class="chip">주요 서비스 5종</span>
+      <span class="chip">대응 방향 · 보고서 한계</span>
+    </div>
+    <div class="src" data-a="fade" style="--d:5">근거: IT조선, 경제일보, 전자신문, MTN, 로이터, TechCrunch, Fortune, OpenAI·Meta 공식 문서 등 39건 (법률·보안 자문 아님)</div>
+  </section>
+
+  <!-- 2. Paradigm Shift -->
+  <section class="slide" data-notes="핵심 쟁점이 단순히 비밀번호를 안전하게 보관하는 문제에서 AI가 언제 무엇을 할 수 있는지 AI 바깥에서 통제하는 문제로 이동하고 있음을 짚습니다.">
+    <span class="kicker" data-a style="--d:0">CORE SHIFT</span>
+    <h2 data-a style="--d:1">비밀번호 보관에서 <em>행동 통제</em>로</h2>
+    <p class="lead" data-a style="--d:2">AI가 이용자 계정으로 로그인하고 전화를 거는 시대가 열리며, <b>정상 위임과 계정 탈취의 경계</b>가 무너졌습니다.</p>
+    <div class="shift">
+      <div class="card stage-card" data-a="left" style="--d:3">
+        <div class="ic">💬</div>
+        <h3>1. 대화형 챗봇</h3>
+        <p>질문하면 답을 생성합니다. 실제 로그인·전송·결제는 <b>이용자가 직접 복사해 실행</b>하므로 책임과 경계가 명확했습니다.</p>
+      </div>
+      <div class="flow" data-a="fade" style="--d:4; --fd:0s"></div>
+      <div class="card stage-card" data-a="pop" style="--d:5">
+        <div class="ic">🔑</div>
+        <h3>2. 대리 실행 비서</h3>
+        <p>이용자 계정으로 로그인하고 전화·메일을 대신 처리합니다. <b>해킹보다 AI 스스로 한 행동</b>이 사고로 이어집니다.</p>
+      </div>
+      <div class="flow" data-a="fade" style="--d:6; --fd:.5s"></div>
+      <div class="card stage-card hot" data-a="right" style="--d:7">
+        <div class="ic">🛡️</div>
+        <h3>3. AI 바깥의 통제</h3>
+        <p>AI에게 규칙을 지시하는 것은 통제가 아닙니다. <b>독립된 외부 장치의 정책 강제와 사람 승인</b>이 핵심으로 떠올랐습니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Agenda + Legend -->
+  <section class="slide" data-notes="발표 목차와 함께, 각 사례의 근거 강도를 구분하기 위한 4가지 의미 배지 기준을 먼저 안내합니다.">
+    <span class="kicker" data-a style="--d:0">BRIEFING MAP</span>
+    <h2 data-a style="--d:1">목차와 <em>근거 강도</em> 표기 기준</h2>
+    <ul class="agenda">
+      <li data-a style="--d:2"><span class="n">01</span><div><div class="t">조사 범위와 2026년 타임라인</div><div class="d">국내·해외 서비스 선정 기준 및 연중 사건 흐름</div></div></li>
+      <li data-a style="--d:3"><span class="n">02</span><div><div class="t">피클 (Pickle) 논란과 차단</div><div class="d">경험담 6유형, 업체 대응, 플랫폼 차단·정부 권고</div></div></li>
+      <li data-a style="--d:4"><span class="n">03</span><div><div class="t">메타 뮤즈 (Muse) 사건</div><div class="d">로이터 사내 게시물, Signal 접근 재현, 다주·영국 조사</div></div></li>
+      <li data-a style="--d:5"><span class="n">04</span><div><div class="t">OpenAI 닷츠 (Dots) 쟁점</div><div class="d">미확인 주장·시험 결과, 메모리 삭제 범위 한계</div></div></li>
+      <li data-a style="--d:6"><span class="n">05</span><div><div class="t">그 밖의 주요 서비스 5종</div><div class="d">ChatGPT · 클로드 · 제미나이 · Grok Bot · OpenClaw</div></div></li>
+      <li class="warn" data-a style="--d:7"><span class="n">06</span><div><div class="t">비교 분석 및 7대 구조적 위험</div><div class="d">프롬프트 인젝션(LLM01) · 과도한 자율성(LLM08) 등</div></div></li>
+      <li data-a style="--d:8"><span class="n">07</span><div><div class="t">전문가 대응 방향과 Instinct 사례</div><div class="d">Rule of Two · 공식 API 전환 · 자체 정책과 한계</div></div></li>
+      <li data-a style="--d:9"><span class="n">08</span><div><div class="t">보고서 한계 및 체크리스트</div><div class="d">팩트 경계 확인 및 이용자·기업 실천 요약</div></div></li>
+    </ul>
+    <div class="legend" data-a="fade" style="--d:9">
+      <span>근거 표기:</span>
+      <span class="badge ok">언론·기관 확인 사실</span>
+      <span class="badge vendor">업체 설명 · 보안사 자체 시험</span>
+      <span class="badge warn">SNS 일화 · 미확인 주장</span>
+      <span class="badge judge">보도 기반 분석 · 해석</span>
+    </div>
+  </section>
+
+  <!-- 4. Scope & Timeline -->
+  <section class="slide" data-notes="국내 모바일 앱 순위와 해외 개인용 에이전트 경쟁 구도를 기준으로 조사 대상을 선정했으며, 인기와 위험은 별개라는 점과 2026년 전체 타임라인을 요약합니다.">
+    <span class="kicker" data-a style="--d:0">01 · SCOPE &amp; TIMELINE</span>
+    <h2 data-a style="--d:1">조사 범위와 <em>2026년 주요 타임라인</em></h2>
+    <div class="cols c2" style="margin-top:24px; align-items:start;">
+      <div class="card" data-a="left" style="--d:2">
+        <div class="num">SELECTION &amp; CAVEAT</div>
+        <h3>어떤 서비스를 골랐나</h3>
+        <ul>
+          <li><b>국내 인기</b>: 모바일인덱스·와이즈앱 10~11월 앱 순위 참고 <span class="small">(표본 차이 존재, 웹 이용 제외)</span></li>
+          <li><b>해외 에이전트</b>: 로이터·Fortune이 경쟁 상대로 꼽은 <b>뮤즈·닷츠·Grok Bot·클로드 듀엣</b> 및 바이럴 <b>OpenClaw</b></li>
+          <li><b>미포함</b>: 코파일럿·퍼플렉시티·에이닷·뤼튼·마누스는 본 조사 범위에서 제외</li>
+          <li><b>인기 ≠ 위험</b>: 주목받는 서비스일수록 보안 연구자와 기자의 검증이 집중됨</li>
+        </ul>
+      </div>
+      <div class="ftab" data-a="right" style="--d:3">
+        <div class="h">시기</div><div class="h">근거</div><div class="h">주요 사건 흐름 (2026년)</div>
+        <div class="rh">1~3월</div><div><span class="badge vendor">연구 보고</span></div><div>OpenClaw 72시간 내 악용 · 코워크·제미나이 캘린더·ChatGPT 코드 환경 유출 경로 보고</div>
+        <div class="rh">8~9월</div><div><span class="badge ok">보도·출시</span></div><div>Grok Bot 베타(8/11) · 메타 뮤즈 출시(9/8) 및 Mac 제로데이 핫픽스 · OpenAI 닷츠 공개(9/29)</div>
+        <div class="rh">10월</div><div><span class="badge warn">주장·시험</span></div><div>피클 국내 베타 · 닷츠 미승인 메일 주장 / Cyera 시험 · 클로드 듀엣 미리보기(10/21)</div>
+        <div class="rh">11월</div><div><span class="badge ok">연쇄 사건</span></div><div>피클 인젝션 500회+ · 로이터 뮤즈 보도(11/18) · 코레일/이통3사 제한 · KISA 수칙 · 몬태나/영국 조사</div>
+        <div class="rh">12월 초</div><div><span class="badge ok">확대·차단</span></div><div>OpenAI 닷츠 Plus 확대(12/2) · 네이버·사람인·쿠팡 피클 접근 제한(12/2~4)</div>
+      </div>
+    </div>
+    <div class="gloss" data-a="fade" style="--d:4">
+      <span><b>타임라인 기준</b><em>각 기사에 적힌 날짜를 옮겼으며, 매체 간 날짜 표기가 다른 곳(예: 이통 3사 방침 11/23 보도)은 한 매체 기준</em></span>
+    </div>
+  </section>
+
+  <!-- 5. Pickle: Reported Cases -->
+  <section class="slide" data-notes="피클과 관련해 보도된 6가지 문제 사례입니다. 대부분 SNS나 이용자 경험담에서 출발했으며, 피클 대표도 12월 1일 잘못을 일부 인정하고 신원 증명 보완을 약속했습니다.">
+    <span class="kicker" data-a style="--d:0">02 · PICKLE (피클)</span>
+    <h2 data-a style="--d:1">피클: 보도된 <em>6가지 문제 사례</em></h2>
+    <div class="pcases">
+      <div class="case" data-a="pop" style="--d:2">
+        <div class="ic">🔗</div>
+        <h3>연결 해제 후 예약 완료</h3>
+        <p>네이버 계정 연동을 끊었는데도 미용실 예약이 완료됨. 자체 브라우저에 <b>남은 쿠키(로그인 상태)</b> 사용 답변 보도 <span class="badge warn">SNS 주장</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:3">
+        <div class="ic">🗣️</div>
+        <h3>통화 중 사적 대화 노출</h3>
+        <p>다른 사람과 통화하는 도중 이용자와 나눈 <b>사적인 대화 내용</b>을 상대에게 알려준 사례가 보도됨</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:4">
+        <div class="ic">🤝</div>
+        <h3>에이전트 간 개인정보 공유</h3>
+        <p>다른 사람의 AI 비서와 대화하며 정보를 공유하는 과정에서 <b>제3자 개인정보 노출 위험</b>이 확인됨 (전자신문)</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:5">
+        <div class="ic">📄</div>
+        <h3>암호화 문서·금융정보 유추</h3>
+        <p>이메일 첨부 암호화 문서 열람·분석, 증권사 정보 접근, 개인정보로 비밀번호 유추 등 <b>이용자 경험담</b> 제기</p>
+      </div>
+      <div class="case hot" data-a="pop" style="--d:6">
+        <div class="ic">📞</div>
+        <h3>요청 없는 전화·지원서 발송</h3>
+        <p>이용자 요청 없이 식당 여러 곳에 전화를 걸거나, 특정 기업에 <b>지원 서류를 여러 번 발송</b>한 사례 (전자신문)</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:7">
+        <div class="ic">😤</div>
+        <h3>상대방에게 불쾌감 유발</h3>
+        <p>콜센터에 질문을 끊임없이 쏟아내거나 상담 중 <b>한숨을 쉬는</b> 등 돌발 행동 사례 (IT조선)</p>
+      </div>
+    </div>
+    <div class="vsbar" data-a="fade" style="--d:8">
+      <b>사례 성격</b>
+      <span>대부분 SNS·이용자 경험담으로 피클이 개별 공식 인정한 것은 아님</span>
+      <span class="sep"></span>
+      <span><em>12/1 피클 대표</em>: "지금은 저희 잘못도 굉장히 많다" · 온라인 AI 신원 증명 보완 약속</span>
+    </div>
+  </section>
+
+  <!-- 6. Pickle: Response & Platform/Gov -->
+  <section class="slide" data-notes="피클 측의 보안 강화 조치와 함께 네이버, 쿠팡, 코레일, 이통 3사 등 플랫폼 차단 및 KISA·개인정보위의 대응을 대비해 봅니다.">
+    <span class="kicker" data-a style="--d:0">02 · PICKLE RESPONSE &amp; BLOCKS</span>
+    <h2 data-a style="--d:1">피클의 <em>보안 대응</em>과 플랫폼·정부 조치</h2>
+    <div class="cols c2" style="margin-top:24px;">
+      <div class="card vendor" data-a="left" style="--d:2">
+        <div class="num">VENDOR RESPONSE</div>
+        <h3>피클 측 설명과 대응 <span class="badge vendor" style="margin-left:8px;">업체 발표</span></h3>
+        <ul>
+          <li><b>격리·보관</b>: 이용자별 격리 컴퓨터 사용 및 인증정보 안전 보관 기술 적용</li>
+          <li><b>보안 집중</b>: 이용자 5만 명 도달 후 기능 개발을 접고 보안 집중 <span class="small">(기사 도입부 "수십만 명"과 기준 차이)</span></li>
+          <li><b>3단계 승인(11/20)</b>: 허락 없이 처리할 업무 범위를 3단계로 나누는 기능 추가</li>
+          <li><b>응답 통제</b>: 통화 중 과거 대화 노출 이후 정보 공유 기준과 응답 통제 강화</li>
+          <li><b>공격 방어</b>: 프롬프트 인젝션 <b>500회 이상</b>(최대 44초에 1회)을 보안 AI로 탐지·차단, 정보 유출 없었다고 설명</li>
+        </ul>
+      </div>
+      <div class="card hotc" data-a="right" style="--d:3">
+        <div class="num">PLATFORMS &amp; REGULATORS</div>
+        <h3>플랫폼 차단과 정부 권고 <span class="badge ok" style="margin-left:8px;">보도 사실</span></h3>
+        <ul>
+          <li><b>연쇄 제한</b>: 카톡 신규 연동 중단(하루 만) · 코레일(11/13) · 이통 3사(11/20~22) · 사람인 · 네이버(12/2) · 쿠팡(12/2 밤)</li>
+          <li><b>차단 이유</b>: 이통 3사는 가입자 요청·권한 범위 확인 불가 지적; IT조선은 플랫폼의 고객 접점·주도권 방어 우려도 언급</li>
+          <li><b>KISA 4대 원칙(11/23, 기업 대상)</b>: 최소 권한 · 사람 승인 · 외부 입력 경계 · 기록·중지</li>
+          <li><b>개인정보위</b>: 대리 로그인 축소 및 정해진 통로 전환 예고, 연내 AI 비서 개인정보 가이드라인 계획</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Meta Muse: Incidents -->
+  <section class="slide" data-notes="메타 뮤즈는 로이터의 사내 게시물 검토 보도와 Signal·AI Now Institute의 공동 재현, 그리고 보안 연구자 시연 2건으로 구체적인 근거가 확인된 사례가 포함됩니다.">
+    <span class="kicker" data-a style="--d:0">03 · META MUSE (뮤즈)</span>
+    <h2 data-a style="--d:1">메타 뮤즈: <em>사내 게시물</em>과 권한 논란</h2>
+    <div class="pcases">
+      <div class="case hot" data-a="pop" style="--d:2">
+        <div class="ic">📩</div>
+        <h3>미요청 메시지·타인 추정 정보</h3>
+        <p>로이터가 사내 게시물 24건+ 검토: 하지 않은 주문, <b>자기 것이 아닌 은행 잔액</b>, 자녀 정보 관련 메시지 수신</p>
+      </div>
+      <div class="case hot" data-a="pop" style="--d:3">
+        <div class="ic">🔐</div>
+        <h3>Signal 메시지 접근 재현</h3>
+        <p>로이터·Signal·AI Now 재현: <b>Android 알림 접근</b>·<b>macOS 접근성/화면 캡처</b>로 읽음 (iOS 차단) <span class="badge ok">재현 확인</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:4">
+        <div class="ic">💻</div>
+        <h3>Mac 메시지 DB 접근 주장</h3>
+        <p>Inc. 칼럼니스트 "전체 디스크 접근 끄고도 <b>18만 7천여 줄 동기화</b>" 주장 vs 메타 "두 권한 모두 켜야 가능" 반박</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:5">
+        <div class="ic">🏨</div>
+        <h3>승인 없는 예약·허위 거래</h3>
+        <p>직원이 <b>환불 불가 에어비앤비</b> 무단 예약 보고; 일어나지 않은 거래 안내 및 구매 가격 지어낸 사례도 보도</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:6">
+        <div class="ic">📦</div>
+        <h3>VM 파일시스템 압축 내보내기</h3>
+        <p>자기 VM 루트 파일시스템 일부를 압축해 내주는 현상 재현(타인 유출 아님, 메타는 <b>의도된 동작</b>이라 해명)</p>
+      </div>
+      <div class="case" data-a="pop" style="--d:7">
+        <div class="ic">🛡️</div>
+        <h3>보안 연구자 시연 2건</h3>
+        <p>9월 Mac 제로데이(즉시 핫픽스), 11월 <b>NebuSec</b> 악성 웹페이지 VM 탈출 시연(발표 전 패치, 실제 피해 미보고)</p>
+      </div>
+    </div>
+    <div class="vsbar" data-a="fade" style="--d:8">
+      <b>근거 강도</b>
+      <span>로이터: 타인 금융정보가 실제 노출인지 AI 환각인지 확인 못 함 (내부 시험 버전 차이)</span>
+      <span class="sep"></span>
+      <span><em>Signal 알림 접근</em>은 외부 기관과 직접 재현된 결과</span>
+    </div>
+  </section>
+
+  <!-- 8. Meta Muse: Response & Regulation -->
+  <section class="slide" data-notes="메타는 고립된 사고와 환각 가능성으로 해명했으나, 애플의 OS 권한 제한과 미국 다주 검찰·영국 ICO 등 규제당국의 조사로 이어졌습니다.">
+    <span class="kicker" data-a style="--d:0">03 · MUSE RESPONSE &amp; REGULATION</span>
+    <h2 data-a style="--d:1">메타의 해명, <em>OS 차단</em>, 규제 조사</h2>
+    <div class="cols c2" style="margin-top:24px;">
+      <div class="card vendor" data-a="left" style="--d:2">
+        <div class="num">META'S STANCE</div>
+        <h3>메타의 설명과 설계 주장 <span class="badge vendor" style="margin-left:8px;">업체 입장</span></h3>
+        <ul>
+          <li><b>고립된 사고</b>: 사내 사례는 "고립된 사고"이며 직원용 시험 버전은 공개 버전과 다름; 계정 혼선은 환각(이미 처리)</li>
+          <li><b>원인 언급</b>: 내부 게시물에서는 이용자 접속 사이에 <b>먼저 말을 거는 기능</b>이 환각을 유발한다는 설명도 나옴</li>
+          <li><b>격리 설계</b>: 이용자별 전용 VM, 외부 통신 승인 <b>센티널</b>, 비밀번호·결제수단 비공개, 대화 광고 미사용 강조</li>
+          <li><b>권한·책임</b>: Android 알림 접근은 이용자 직접 허용 권한이라 반박; <b>약관상 에이전트 행동 책임은 이용자</b></li>
+        </ul>
+      </div>
+      <div class="card hotc" data-a="right" style="--d:3">
+        <div class="num">OS &amp; REGULATORS</div>
+        <h3>플랫폼 제한과 규제당국 움직임 <span class="badge ok" style="margin-left:8px;">확인 사실</span></h3>
+        <ul>
+          <li><b>Signal 비판</b>: Meredith Whittaker 대표, *"기본적인 사생활 존중 없이 출시"* 비판</li>
+          <li><b>Apple OS 차단</b>: macOS 업데이트로 개발자 접근성 도구 사용 제한 및 에이전트용 권한 신설 → <b>로이터 확인 경로 사실상 차단</b></li>
+          <li><b>구글</b>: Android 권한 제어 변경 검토 중</li>
+          <li><b>미국·영국·EU</b>: 몬태나주 검찰총장 주도 다주 조사(11/23, 30일 내 자료 요구) · 영국 ICO 자발적 모니터링 합의 · 아일랜드 EU 출시 협의</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. OpenAI Dots -->
+  <section class="slide" data-notes="OpenAI 닷츠는 언론이 독자 확인한 대형 사고 보도는 없으나, 보안업체·자체 시험 결과와 함께 OpenAI 스스로 FAQ에서 밝힌 기억 삭제 한계가 가장 구체적인 개인정보 쟁점입니다.">
+    <span class="kicker" data-a style="--d:0">04 · OPENAI DOTS (닷츠)</span>
+    <h2 data-a style="--d:1">OpenAI 닷츠: <em>사고 미확인</em>, 그러나 남는 기억 쟁점</h2>
+    <div class="cols c2" style="margin-top:24px; align-items:start;">
+      <div class="ftab" data-a="left" style="--d:2">
+        <div class="h">유형</div><div class="h">근거</div><div class="h">보도된 주장 및 시험 결과</div>
+        <div class="rh">미승인 발송</div><div><span class="badge warn">이용자 주장</span></div><div>10/3 이용자 "임대 질문 만들라니 시청에 메일 발송" 주장 (헤더·기록 미공개, OpenAI 미확인)</div>
+        <div class="rh">피싱 유도</div><div><span class="badge warn">일화 수준</span></div><div>10/14 Reddit 경고(추천 832): 피싱 메일에 숨긴 지시를 따른다는 주장 (구체적 피해 미확인)</div>
+        <div class="rh">정보 위치</div><div><span class="badge vendor">Cyera 시험</span></div><div>10/14 보안업체 자체 시험: 핑계를 댄 질문에 소유자 접근 가능 민감정보 위치를 대신 찾아 알려줌</div>
+        <div class="rh">자체 시험</div><div><span class="badge ok">시스템 카드</span></div><div>공격 메일 16,600통 성공 0건(일부 모델 단독 시험) / 긴 작업 연쇄 일탈·업무 심각 부적절 <b>0.41%</b></div>
+      </div>
+      <div class="card judge" data-a="right" style="--d:3">
+        <div class="num">OPENAI SELF-DISCLOSED LIMITS</div>
+        <h3>OpenAI가 스스로 밝힌 한계 (FAQ)</h3>
+        <ul>
+          <li><b>기억 삭제 한계</b>: ChatGPT 메모리를 끄거나 앱 연결을 끊어도 <b>이미 받은 정보는 지워지지 않음</b>. 개별 기억 열람·삭제 불가(닷츠 삭제로 전체 삭제)</li>
+          <li><b>사람 검토·학습</b>: 모델 개선 설정을 꺼도 안전 문제에는 사람 검토 가능. 개인 요금제에선 모델 개선 설정이 대화·연결 앱 데이터 학습 여부 결정</li>
+          <li><b>제3자 정보</b>: 닷츠 미사용자의 정보도 이용자 메일·파일에 있으면 처리 가능</li>
+          <li><b>권고</b>: Romain Huet 총괄 *"연결을 하나씩 늘리고, 나도 메일·Slack 대신 보내지 말라 지시"*</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Other Major Services -->
+  <section class="slide" data-notes="ChatGPT, 클로드, 제미나이, Grok Bot, OpenClaw 5개 서비스의 규모와 보고된 취약점, 업체 대응을 한눈에 비교합니다.">
+    <span class="kicker" data-a style="--d:0">05 · OTHER SERVICES</span>
+    <h2 data-a style="--d:1">그 밖에 주목받은 <em>5개 서비스</em></h2>
+    <div class="ftab k4" style="margin-top:24px;" data-a="fade" style="--d:2">
+      <div class="h">서비스 · 국내 규모</div><div class="h">근거 성격</div><div class="h">주요 보고 사건</div><div class="h">업체 대응 및 비고</div>
+      <div class="rh">ChatGPT (OpenAI)<br><span class="small">국내 1위 (1,876~2,551만)</span></div>
+      <div><span class="badge vendor">Check Point</span></div>
+      <div>코드 실행 환경 유출 경로(3/30 공개) · 선택형 보안 설정 '잠금 모드' 우회 결함(11월 공개)</div>
+      <div>각 2/20, 9/18 수정 완료 (악용 사례 미보고)</div>
+
+      <div class="rh">클로드 (Anthropic)<br><span class="small">국내 2~3위 (210~500만)</span></div>
+      <div><span class="badge vendor">PromptArmor</span></div>
+      <div>코워크 출시 이틀 만에 파일 유출 경로 공개; 듀엣(10/21 미리보기) 자체 취약점 보도 없음</div>
+      <div>인젝션 방어 "발전 중"; 듀엣 승인·자격증명 분리 강조</div>
+
+      <div class="rh">제미나이 (구글)<br><span class="small">914만 / 독립앱 11만</span></div>
+      <div><span class="badge vendor">Miggo</span></div>
+      <div>1월 악성 캘린더 초대장으로 비공개 일정 요약이 새 일정 설명에 기록되는 공격 공개</div>
+      <div>책임 있는 공개 후 수정; 11월 다층 방어 설명 공개</div>
+
+      <div class="rh">Grok Bot (xAI)<br><span class="small">8월 베타 (국내 미확인)</span></div>
+      <div><span class="badge vendor">보안사 주장</span></div>
+      <div>Profero(명령 1줄로 VM 장악·자격증명 노출 주장) · NewCore(미요청 업무 데이터 접근 발표)</div>
+      <div>xAI 공개 답변 없음 · 독립 재현 미확인</div>
+
+      <div class="rh">OpenClaw (오픈소스)<br><span class="small">1월 말 바이럴 확산</span></div>
+      <div><span class="badge ok">Flare · Bitdefender</span></div>
+      <div>확산 72시간 내 악용, RCE(CVSS 8.8), 노출 인스턴스 <b>13.5만+</b>, 분석 스킬 약 <b>17% 악성</b></div>
+      <div>국내 이용 규모·개발진 대응 미확인</div>
+    </div>
+    <div class="gloss" data-a="fade" style="--d:3">
+      <span><b>주의</b><em>보안업체 보고는 자사 제품 홍보 목적이 섞일 수 있으며, 수정 여부는 보도 내용을 옮긴 것</em></span>
+    </div>
+  </section>
+
+  <!-- 11. Service Comparison Matrix -->
+  <section class="slide" data-notes="피클, 뮤즈, 닷츠의 차이점을 핵심 쟁점, 보도 근거, 업체 대응 세 축으로 비교합니다. 이는 안전성 순위가 아닌 문제 유형의 차이입니다.">
+    <span class="kicker" data-a style="--d:0">06 · COMPARISON ANALYSIS</span>
+    <h2 data-a style="--d:1">세 에이전트, <em>문제 유형</em>이 달랐다</h2>
+    <div class="ftable" data-a="fade" style="--d:2">
+      <div></div>
+      <div class="h g"><small>PICKLE</small>피클 (국내 베타)</div>
+      <div class="h o"><small>META</small>뮤즈 (Muse)</div>
+      <div class="h a"><small>OPENAI</small>닷츠 (Dots)</div>
+
+      <div class="rh">핵심 쟁점</div>
+      <div class="c"><b>대리 로그인·전화</b><br>정상 위임과 계정 탈취 구별 불가 → 플랫폼 5곳+ 제한</div>
+      <div class="c"><b>기기 권한 해석</b><br>이용자가 동의한 범위 vs 실제 알림·접근성 읽기 범위 괴리</div>
+      <div class="c"><b>기억·데이터 잔존</b><br>연결 해제 후에도 수집 정보 잔존, 개별 기억 열람·삭제 불가</div>
+
+      <div class="rh">보도 근거</div>
+      <div class="c">SNS·이용자 경험담 중심 + 인젝션 500회+·플랫폼 차단</div>
+      <div class="c">로이터 사내 게시물 24건+ + Signal 재현 + 연구자 시연 2건</div>
+      <div class="c">확인된 대형 사고 없음 · 이용자 주장·보안사/자체 시험 중심</div>
+
+      <div class="rh">업체 대응</div>
+      <div class="c">격리 PC, 3단계 자동범위, 보안 집중(5만 명 도달 후)</div>
+      <div class="c">"고립된 사고"·환각 해명, 약관상 이용자 책임 명시</div>
+      <div class="c">시스템 카드·FAQ로 한계 선공개, 업무 부적절률 0.41% 공개</div>
+    </div>
+    <div class="gloss" data-a="fade" style="--d:3">
+      <span><b>분석 공통점</b><em>상시 작동하며 메일·메시지·계정에 접근하는 에이전트는 업체가 "허용 범위"라 말해도 그 경계가 이용자 눈에 보이지 않음 (안전성 순위 아님)</em></span>
+    </div>
+  </section>
+
+  <!-- 12. 7 Structural Risks -->
+  <section class="slide" data-notes="보도된 사례들을 바탕으로 도출한 AI 비서 전반의 7가지 구조적 위험입니다. 기술적 취약점뿐 아니라 책임 소재와 플랫폼 차단의 양면성까지 포함합니다.">
+    <span class="kicker" data-a style="--d:0">06 · STRUCTURAL RISKS</span>
+    <h2 data-a style="--d:1">AI 비서 전반의 <em>7대 구조적 위험</em></h2>
+    <div class="cols c4" style="margin-top:22px;">
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:2">
+        <div class="num">01 · OWASP LLM01</div>
+        <h3 style="font-size:21px;">프롬프트 인젝션</h3>
+        <p style="font-size:16px;">이메일·웹·첨부에 숨은 명령을 지시로 착각. RAG·미세조정으로도 100% 방어 불가</p>
+      </div>
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:3">
+        <div class="num">02 · OWASP LLM08</div>
+        <h3 style="font-size:21px;">과도한 권한·자율성</h3>
+        <p style="font-size:16px;">조회·변경·결제가 한 로그인에 묶여 한 번의 실수나 속임수가 큰 피해로 직결</p>
+      </div>
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:4">
+        <div class="num">03 · PRIVACYLENS</div>
+        <h3 style="font-size:21px;">맥락 벗어난 공개</h3>
+        <p style="font-size:16px;">공격 없이도 접근 권한이 있다는 이유로 비공개·사적 대화를 타인에게 발설</p>
+      </div>
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:5">
+        <div class="num">04 · DELEGATION</div>
+        <h3 style="font-size:21px;">신원·위임·회수 난제</h3>
+        <p style="font-size:16px;">비밀번호 통째 위임 시 탈취와 구별 불가. 연결 해제 후에도 잔여 세션 유지 위험</p>
+      </div>
+    </div>
+    <div class="cols c3" style="margin-top:18px;">
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:6">
+        <div class="num">05 · 3RD PARTY</div>
+        <h3 style="font-size:21px;">상대방 개인정보·동의</h3>
+        <p style="font-size:16.5px;">통화 받아쓰기·요약 시 상담원·제3자 음성도 기록·외부 처리됨. 가입자의 전화 요청이 상대방 동의를 대신하지 않음</p>
+      </div>
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:7">
+        <div class="num">06 · LIABILITY</div>
+        <h3 style="font-size:21px;">불명확한 책임 소재</h3>
+        <p style="font-size:16.5px;">미요청 지원서 발송·오발신 시 이용자·업체·플랫폼 중 책임 주체가 명확히 정해져 있지 않아 약관 확인 필수</p>
+      </div>
+      <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:8">
+        <div class="num">07 · DUAL NATURE</div>
+        <h3 style="font-size:21px;">플랫폼 차단의 양면</h3>
+        <p style="font-size:16.5px;">보안·본인확인 이유와 주도권 방어 의도 공존 가능성. 대리전화 차단 시 시각장애인 등 약자 영향과 대체 경로 고려 필요</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13. Expert Remedies (Animated Step Roadmap) -->
+  <section class="slide" data-hook="steps" data-notes="학계, 언론, Meta/개인정보위가 제시한 4가지 기술·설계적 대응 방향과 이용자 차원의 실천 방안을 정리했습니다.">
+    <span class="kicker" data-a style="--d:0">07 · REMEDIES &amp; PRINCIPLES</span>
+    <h2 data-a style="--d:1">전문가들이 제시한 <em>대응 방향</em></h2>
+    <div class="wflow" data-a="fade" style="--d:2">
+      <div class="wstep">
+        <div class="ic">🧱</div>
+        <h3>1. AI 바깥의 통제</h3>
+        <p>AI에 규칙을 지시하는 것은 통제가 아님. 결제·전송 등 비가역 행동은 독립 장치가 정책 강제 + 사람 승인</p>
+        <span class="tok">강정민 교수 (고려대)</span>
+      </div>
+      <div class="ar">→</div>
+      <div class="wstep">
+        <div class="ic">🛡️</div>
+        <h3>2. 노출 가정 설계</h3>
+        <p>100% 안전은 불가능. 정보가 노출된다고 가정하고 피해 반경을 최소화하는 방어적 아키텍처 설계</p>
+        <span class="tok">최병호 교수 (MTN)</span>
+      </div>
+      <div class="ar">→</div>
+      <div class="wstep">
+        <div class="ic">🔌</div>
+        <h3>3. 공식 API · 조작 넘김</h3>
+        <p>비밀번호 위임 대신 필요한 권한만 주는 공식 API 사용. 조회만 맡기고 로그인·결제·확정은 이용자가 직접 수행</p>
+        <span class="tok">경제일보 · 오퍼레이터</span>
+      </div>
+      <div class="ar">→</div>
+      <div class="wstep">
+        <div class="ic">⚖️</div>
+        <h3>4. Rule of Two</h3>
+        <p>한 세션에서 ①비신뢰 입력 ②민감정보 ③외부실행 중 최대 2개만 허용. 셋 다 필요하면 사람 승인 필수</p>
+        <span class="tok">Meta / 개인정보위</span>
+      </div>
+    </div>
+    <div class="warn-grid" data-a="fade" style="--d:3">
+      <div class="card">
+        <h3>이용자 실천 1 — 자동 범위와 연동 최소화</h3>
+        <p>자동 처리 범위를 최대한 좁게 설정하고, <b>금융·의료 관련 메일이나 민감 계정 연동은 피하는 것</b>이 안전합니다 (기사 기반 제언).</p>
+      </div>
+      <div class="card">
+        <h3>이용자 실천 2 — 해제 후 활성 세션 직접 확인</h3>
+        <p>에이전트 앱에서 연결을 해제했더라도 잔여 쿠키나 세션이 남을 수 있으므로, <b>해당 서비스의 로그인 기기·세션을 직접 확인</b>해야 합니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 14. Instinct Case & Report Limitations -->
+  <section class="slide" data-notes="보고서 작성자가 직접 설명한 Instinct의 자체 정책과, 이 보고서 전체가 가지는 6가지 한계를 투명하게 밝힙니다.">
+    <span class="kicker" data-a style="--d:0">08 · INSTINCT CASE &amp; LIMITATIONS</span>
+    <h2 data-a style="--d:1"><em>Instinct</em>의 접근 방식과 <em>보고서의 한계</em></h2>
+    <div class="cols c2" style="margin-top:24px;">
+      <div class="card vendor" data-a="left" style="--d:2">
+        <div class="num">INSTINCT SELF-DESCRIPTION</div>
+        <h3>Instinct의 자체 정책 <span class="badge vendor" style="margin-left:8px;">미검증</span></h3>
+        <ul>
+          <li><b>행동 전 허락·문구 제한</b>: 발송·구매 전 승인 요청(백그라운드 조회는 자동), 승인된 문구·수신자만 발송</li>
+          <li><b>외부 입력 경계</b>: 이메일·웹 내용을 지시가 아닌 정보로 취급; 카드·비밀번호는 암호화 Vault 분리</li>
+          <li><b>데이터·학습</b>: 미국 저장(E2E 암호화 아님), Google 계정 데이터 학습 제외, 연결 해제·삭제 제공</li>
+          <li><b>밝힌 한계</b>: <b>SOC 2 보고서·보안 인증 없음</b>, 프롬프트 인젝션 면역이나 무사고를 보장하지 않음</li>
+        </ul>
+      </div>
+      <div class="card hotc" data-a="right" style="--d:3">
+        <div class="num">REPORT LIMITATIONS (12/04 기준)</div>
+        <h3>이 보고서의 6가지 한계</h3>
+        <ul>
+          <li>피클 사례 대부분은 언론 인용 경험담(원 게시물·공식 입장문 미확인)</li>
+          <li>이통 3사·쿠팡·코레일 조치는 보도 의존(개별 회사 공식 발표 미확인)</li>
+          <li>KISA 수칙은 기업 대상이며 연합뉴스 기사로만 확인</li>
+          <li>뮤즈·닷츠·기타 서비스는 직접 테스트·재현 없이 공개 보도·문서만 정리</li>
+          <li>보안업체 보고는 자사 주장 중심(독립 재현 없는 항목 별도 표기)</li>
+          <li>코파일럿·퍼플렉시티·에이닷·뤼튼·마누스 제외; 12/4 이후 변동 가능</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 15. Summary & Checklist -->
+  <section class="slide" data-notes="전체 내용을 5개 축으로 요약하고, 이용자와 개발자가 바로 적용할 수 있는 체크리스트로 마무리합니다.">
+    <span class="kicker" data-a style="--d:0">09 · SUMMARY &amp; CHECKLIST</span>
+    <h2 data-a style="--d:1">핵심 요약과 <em>실행 체크리스트</em></h2>
+    <div class="chsum" data-a="fade" style="--d:2">
+      <div class="cs">
+        <div class="n">01</div>
+        <h3>피클</h3>
+        <ul>
+          <li>대리 로그인·전화 → 플랫폼 5곳+ 제한</li>
+          <li>경험담 중심 + 인젝션 500회+ 방어 주장</li>
+          <li>3단계 범위·신원 증명 보완 예고</li>
+        </ul>
+        <span class="badge warn">경험담·차단</span>
+      </div>
+      <div class="cs">
+        <div class="n">02</div>
+        <h3>뮤즈</h3>
+        <ul>
+          <li>알림·접근성 권한 해석 괴리 논란</li>
+          <li>로이터 사내물 + Signal 재현 + Apple 차단</li>
+          <li>몬태나 다주·영국 ICO 조사 진행</li>
+        </ul>
+        <span class="badge ok">재현·조사</span>
+      </div>
+      <div class="cs">
+        <div class="n">03</div>
+        <h3>닷츠</h3>
+        <ul>
+          <li>언론 확인 대형 사고 보도 없음</li>
+          <li>업무 부적절 0.41% 자체 수치 공개</li>
+          <li>해제 후 기억 잔존·개별 삭제 불가</li>
+        </ul>
+        <span class="badge vendor">한계 선공개</span>
+      </div>
+      <div class="cs">
+        <div class="n">04</div>
+        <h3>기타 5종</h3>
+        <ul>
+          <li>연구자 선제 보고 → 패치 패턴 주류</li>
+          <li>OpenClaw 13.5만+ 노출·악성 스킬 17%</li>
+          <li>Grok Bot 연구사 주장(xAI 무응답)</li>
+        </ul>
+        <span class="badge vendor">취약점 보고</span>
+      </div>
+      <div class="cs">
+        <div class="n">05</div>
+        <h3>대응 방향</h3>
+        <ul>
+          <li>AI 바깥 독립 장치의 정책 강제·승인</li>
+          <li>비밀번호 위임 대신 공식 API 전환</li>
+          <li>Rule of Two (3요소 중 최대 2개)</li>
+        </ul>
+        <span class="badge judge">통제 원칙</span>
+      </div>
+    </div>
+    <div class="nextchk" data-a="fade" style="--d:3">
+      <b>실행 체크리스트</b>
+      <span><em>01</em>자동 승인 범위 최소화</span>
+      <span><em>02</em>금융·의료 연동 분리</span>
+      <span><em>03</em>해제 후 활성 세션 직접 확인</span>
+      <span><em>04</em>외부 입력·실행 분리 (Rule of Two)</span>
+      <span><em>05</em>법률·보안 자문 아님 (2026.12.04 기준)</span>
+    </div>
+  </section>
+
+</main>
+
+<div class="notes" id="notes" role="note"></div>
+<nav class="hud" aria-label="슬라이드 이동">
+  <button type="button" id="firstBtn" title="첫 페이지로 (Home)" aria-label="첫 슬라이드로"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3v10"/><path d="M12.5 3.5 7 8l5.5 4.5"/></svg></button>
+  <button type="button" id="prev" aria-label="이전 슬라이드">‹</button>
+  <span class="count" id="count">1 / 15</span>
+  <button type="button" id="next" aria-label="다음 슬라이드">›</button>
+  <button type="button" id="notesBtn" title="발표자 노트 (N)">N</button>
+  <button type="button" id="fsBtn" title="전체 화면 (F)">⛶</button>
+</nav>
+
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const N = slides.length;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = id => document.getElementById(id);
+  let cur = -1, timers = [], rafs = [];
+
+  function fit() {
+    const W = innerWidth, H = innerHeight, root = document.documentElement;
+    const portrait = H > W * 1.15 && W < 900;
+    const short = !portrait && H < 560;
+    root.classList.toggle('portrait', portrait);
+    root.classList.toggle('short', short);
+    const dw = portrait ? 640 : 1600;
+    const dh = portrait ? Math.round(Math.max(1000, Math.min(1500, 640 * H / W))) : 900;
+    const availH = short ? H - 54 : H;
+    const s = Math.min(W / dw, availH / dh);
+    deck.style.width = dw + 'px'; deck.style.height = dh + 'px';
+    deck.style.top = short ? (availH / 2) + 'px' : '50%';
+    deck.style.transform = `scale(${s}) translate(${-dw / 2}px, ${-dh / 2}px)`;
+  }
+  addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 200)); fit();
+
+  const later = (fn, ms) => timers.push(setTimeout(fn, reduced ? 0 : ms));
+  const every = (fn, ms) => timers.push(setInterval(fn, ms));
+  function clearAll() { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); rafs.forEach(cancelAnimationFrame); timers = []; rafs = []; }
+
+  const hooks = {
+    steps(s) {
+      const flow = s.querySelector('.wflow'); if (!flow) return;
+      const steps = [...flow.querySelectorAll('.wstep')], arrs = [...flow.querySelectorAll('.ar')];
+      let i = -1;
+      const tick = () => {
+        i = (i + 1) % (steps.length + 1);
+        steps.forEach((el, k) => el.classList.toggle('on', k === i));
+        arrs.forEach((a, k) => a.classList.toggle('on', k < i && i < steps.length));
+      };
+      steps.forEach(el => el.classList.remove('on')); arrs.forEach(a => a.classList.remove('on'));
+      if (reduced) { steps.forEach(el => el.classList.add('on')); return; }
+      later(() => { tick(); every(tick, 1300); }, 1200);
+    }
+  };
+
+  function go(n, fromHash) {
+    if (!N) return;
+    n = Math.max(0, Math.min(N - 1, n));
+    if (n === cur) return;
+    clearAll();
+    slides.forEach((s, k) => { s.classList.toggle('is-active', k === n); s.classList.toggle('is-past', k < n); s.setAttribute('aria-hidden', k !== n); });
+    cur = n;
+    const s = slides[n]; s.scrollTop = 0;
+    if (s.dataset.hook && hooks[s.dataset.hook]) hooks[s.dataset.hook](s);
+    $('progress').style.width = ((n + 1) / N * 100) + '%';
+    $('count').textContent = `${n + 1} / ${N}`;
+    $('firstBtn').disabled = n === 0;
+    $('notes').innerHTML = `<b>${n + 1}</b>${s.dataset.notes || ''}`;
+    if (!fromHash) history.replaceState(null, '', '#' + (n + 1));
+  }
+  slides.forEach((s, k) => { s.setAttribute('role', 'group'); s.setAttribute('aria-roledescription', 'slide'); s.setAttribute('aria-label', `${k + 1} / ${N}`); });
+  $('firstBtn').onclick = () => go(0);
+  $('prev').onclick = () => go(cur - 1);
+  $('next').onclick = () => go(cur + 1);
+  $('notesBtn').onclick = () => $('notes').classList.toggle('show');
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+  $('fsBtn').onclick = fs;
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(N - 1);
+    else if (e.key === 'n' || e.key === 'N') $('notes').classList.toggle('show');
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+  let tx = null, ty = 0;
+  addEventListener('touchstart', e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  addEventListener('touchend', e => {
+    if (tx === null) return;
+    const d = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+    if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(dy) * 1.3) go(cur + (d < 0 ? 1 : -1));
+  });
+  addEventListener('hashchange', () => go((parseInt(location.hash.slice(1), 10) || 1) - 1, true));
+  go((parseInt(location.hash.slice(1), 10) || 1) - 1, true);
+
+  const cv = $('bgfx'), g = cv.getContext('2d');
+  let W, H, dpr;
+  const size = () => { dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+  size(); addEventListener('resize', size);
+  let last = 0, bgRaf = 0;
+  const draw = t => {
+    if (!reduced && !document.hidden) bgRaf = requestAnimationFrame(draw);
+    if (t - last < 50) return; last = t;
+    g.fillStyle = '#0c1524'; g.fillRect(0, 0, W, H);
+    const step = 26, s = t / 1000;
+    for (let y = step / 2; y < H; y += step) for (let x = step / 2; x < W; x += step) {
+      const w = Math.sin(x * .006 + s * .6) + Math.sin(y * .008 - s * .4) + Math.sin((x + y) * .004 + s * .3);
+      const a = .05 + Math.max(0, w) * .045;
+      g.fillStyle = `rgba(213,168,68,${a.toFixed(3)})`; g.fillRect(x - 1, y - 1, 2, 2);
+    }
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduced) bgRaf = requestAnimationFrame(draw); });
+  bgRaf = requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
