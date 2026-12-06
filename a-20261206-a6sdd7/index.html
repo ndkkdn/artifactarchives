@@ -1,0 +1,3526 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI WEEKLY W50 — Stencil &amp; Tablet</title>
+
+    <!-- Google Fonts + Paperlogy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Bowlby+One&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@500;700;900&family=Noto+Serif+KR:wght@700;900&family=Stardos+Stencil:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/fonts-archive/Paperlogy/Paperlogy.css" type="text/css">
+
+    <style>
+        /* ===========================================
+           CSS CUSTOM PROPERTIES (STENCIL & TABLET)
+           =========================================== */
+        :root {
+            /* Closed 7-Accent + Base Palette */
+            --bone: #E2DCC9;
+            --black: #000000;
+            --ink: #0A0A0A;
+            --paper: #F4EFE0;
+            --sienna: #A06A3C;
+            --magenta: #C73B7A;
+            --orange: #EE7A2E;
+            --teal: #2D7E73;
+            --blue: #3F73B7;
+            --mustard: #D8A93B;
+            --olive: #6F7A2E;
+
+            /* Stage & Slide Defaults */
+            --stage-bg: #0A0A0A;
+            --slide-bg: var(--bone);
+
+            /* Typography Stacks (Paperlogy Title + Latin Stencil/Condensed + Korean Sans) */
+            --font-display: 'Stardos Stencil', 'Paperlogy', 'Noto Serif KR', sans-serif;
+            --font-title-paperlogy: 'Paperlogy', 'Noto Sans KR', sans-serif;
+            --font-quote-mark: 'Bowlby One', 'Stardos Stencil', serif;
+            --font-chrome: 'Barlow Condensed', 'Noto Sans KR', sans-serif;
+            --font-body: 'Inter', 'Noto Sans KR', sans-serif;
+
+            /* Optimized Readability Scale at 1920x1080 */
+            --title-cover: 176px;
+            --title-page: 76px;
+            --title-section: 86px;
+            --subtitle-size: 32px;
+            --card-title-size: 34px;
+            --body-lg: 27px;
+            --body-md: 24px;
+            --body-sm: 22px;
+
+            /* Spacing & Radii */
+            --pad-outer: 64px;
+            --gap-card: 24px;
+            --radius-tablet: 26px;
+            --radius-card: 22px;
+            --radius-timeline: 14px;
+            --radius-pill: 999px;
+
+            /* Animation */
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+            --duration-normal: 0.55s;
+        }
+
+        /* ===========================================
+           BASE RESET
+           =========================================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ===========================================
+           FIXED 16:9 STAGE: MANDATORY BASE STYLES
+           Include this ENTIRE file in every presentation.
+           Slides are authored at 1920×1080 and scaled as a whole.
+           =========================================== */
+
+        /* 1. Lock the browser viewport */
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 2. Full-window deck viewport */
+        .deck-viewport {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            background: var(--stage-bg, #000);
+        }
+
+        /* 3. Fixed 16:9 design canvas.
+           JavaScript sets transform: translate(...) scale(...). */
+        .deck-stage {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            transform-origin: 0 0;
+            background: var(--slide-bg, #fff);
+        }
+
+        /* 4. Slides stack inside the fixed stage.
+           Content must be laid out at 1920×1080, not reflowed per device. */
+        .slide {
+            position: absolute;
+            inset: 0;
+            width: 1920px;
+            height: 1080px;
+            overflow: hidden;
+            display: block;
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            background: var(--slide-bg, #fff);
+        }
+
+        .slide.active,
+        .slide.visible {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            z-index: 1;
+        }
+
+        /* 5. Keep media inside authored slide bounds */
+        img,
+        video,
+        canvas,
+        svg {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        /* 6. Presentation chrome stays outside the slide design system */
+        .deck-controls {
+            position: fixed;
+            left: 50%;
+            bottom: 22px;
+            transform: translateX(-50%);
+            z-index: 1000;
+        }
+
+        /* 7. Print one fixed-size slide per page */
+        @media print {
+            html,
+            body {
+                width: 1920px;
+                height: auto;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-viewport {
+                position: static;
+                overflow: visible;
+                background: #fff;
+            }
+
+            .deck-stage {
+                position: static;
+                width: auto;
+                height: auto;
+                transform: none !important;
+                background: none;
+            }
+
+            .slide {
+                position: relative;
+                display: block !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                pointer-events: auto !important;
+                width: 1920px;
+                height: 1080px;
+                break-after: page;
+                page-break-after: always;
+            }
+
+            .slide:last-child {
+                break-after: auto;
+                page-break-after: auto;
+            }
+
+            .deck-controls {
+                display: none !important;
+            }
+        }
+
+        /* 8. Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.2s !important;
+            }
+        }
+
+        /* ===========================================
+           SLIDE FIELD VARIANTS & SURFACE COLORS
+           =========================================== */
+        .slide--bone {
+            background: var(--bone);
+            color: var(--ink);
+        }
+        .slide--black {
+            background: var(--black);
+            color: var(--bone);
+        }
+
+        /* Accent Fills (Flat, No Shadows, No Gradients) */
+        .fill-bone { background: var(--bone); color: var(--ink); }
+        .fill-paper { background: var(--paper); color: var(--ink); }
+        .fill-black { background: var(--black); color: var(--bone); }
+        .fill-sienna { background: var(--sienna); color: var(--ink); }
+        .fill-magenta { background: var(--magenta); color: var(--ink); }
+        .fill-orange { background: var(--orange); color: var(--ink); }
+        .fill-mustard { background: var(--mustard); color: var(--ink); }
+        .fill-olive { background: var(--olive); color: var(--ink); }
+        .fill-teal { background: var(--teal); color: var(--bone); }
+        .fill-blue { background: var(--blue); color: var(--bone); }
+
+        .text-orange { color: var(--orange); }
+        .text-magenta { color: var(--magenta); }
+        .text-teal { color: var(--teal); }
+        .text-mustard { color: var(--mustard); }
+        .text-bone { color: var(--bone); }
+        .text-ink { color: var(--ink); }
+
+        /* ===========================================
+           TYPOGRAPHY UTILITIES
+           =========================================== */
+        .font-display {
+            font-family: var(--font-display);
+            font-weight: 900;
+            text-transform: uppercase;
+            word-break: keep-all;
+        }
+        .font-stencil-en {
+            font-family: 'Stardos Stencil', serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+        }
+        .font-chrome {
+            font-family: var(--font-chrome);
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+        .font-body {
+            font-family: var(--font-body);
+            font-weight: 400;
+            line-height: 1.58;
+            word-break: keep-all;
+        }
+
+        /* ===========================================
+           FIXED CHROME (TOPBAR & FOOTER)
+           =========================================== */
+        .topbar {
+            position: absolute;
+            top: 42px;
+            left: 64px;
+            right: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-chrome);
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+        .topbar-right {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        .footer-chrome {
+            position: absolute;
+            bottom: 32px;
+            left: 64px;
+            right: 64px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-chrome);
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.78;
+        }
+
+        /* ===========================================
+           MAIN CONTENT FRAME (1792 x 884 SAFE ZONE)
+           =========================================== */
+        .slide-frame {
+            position: absolute;
+            top: 108px;
+            left: 64px;
+            right: 64px;
+            bottom: 84px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .page-headline {
+            font-family: var(--font-display);
+            font-size: var(--title-page);
+            font-weight: 900;
+            line-height: 1.08;
+            letter-spacing: -0.01em;
+            word-break: keep-all;
+        }
+        .page-subhead {
+            font-family: var(--font-body);
+            font-size: var(--subtitle-size);
+            font-weight: 500;
+            line-height: 1.4;
+            opacity: 0.88;
+            word-break: keep-all;
+        }
+
+        /* ===========================================
+           SIGNATURE COMPONENTS
+           =========================================== */
+
+        /* Action Bar */
+        .action-bar {
+            background: var(--mustard);
+            color: var(--ink);
+            border-radius: var(--radius-card);
+            padding: 20px 32px;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-shrink: 0;
+        }
+        .action-bar--teal { background: var(--teal); color: var(--bone); }
+        .action-bar--orange { background: var(--orange); color: var(--ink); }
+        .action-bar-tag {
+            font-family: var(--font-chrome);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .action-bar-sep {
+            width: 2px;
+            height: 34px;
+            background: currentColor;
+            opacity: 0.55;
+            flex-shrink: 0;
+        }
+        .action-bar-text {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 900;
+            line-height: 1.2;
+            word-break: keep-all;
+        }
+
+        /* Tablet Card (Giant Numeral + Headline + Body) */
+        .tablet {
+            border-radius: var(--radius-tablet);
+            padding: 32px 32px 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 0;
+        }
+        .tablet-num {
+            font-family: 'Stardos Stencil', serif;
+            font-weight: 700;
+            font-size: 168px;
+            line-height: 0.85;
+            letter-spacing: -0.02em;
+            text-transform: uppercase;
+        }
+        .tablet-num--xl {
+            font-size: 204px;
+        }
+        .tablet-num-suffix {
+            font-family: var(--font-chrome);
+            font-size: 40px;
+            font-weight: 800;
+            vertical-align: top;
+            margin-left: 6px;
+            letter-spacing: 0.02em;
+        }
+        .tablet-bottom {
+            margin-top: auto;
+            padding-top: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .tablet-title {
+            font-family: var(--font-display);
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 1.18;
+            word-break: keep-all;
+        }
+        .tablet-body {
+            font-family: var(--font-body);
+            font-size: var(--body-md);
+            line-height: 1.56;
+            word-break: keep-all;
+        }
+
+        /* Standard Color Card */
+        .color-card {
+            border-radius: var(--radius-card);
+            padding: 30px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 0;
+        }
+        .card-kicker {
+            font-family: var(--font-chrome);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            opacity: 0.82;
+        }
+        .card-h3 {
+            font-family: var(--font-display);
+            font-size: 34px;
+            font-weight: 900;
+            line-height: 1.2;
+            word-break: keep-all;
+        }
+        .card-rule {
+            width: 100%;
+            height: 2px;
+            background: currentColor;
+            opacity: 0.28;
+        }
+        .card-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .card-list li {
+            font-family: var(--font-body);
+            font-size: var(--body-md);
+            line-height: 1.54;
+            padding-left: 22px;
+            position: relative;
+            word-break: keep-all;
+        }
+        .card-list li::before {
+            content: "■";
+            position: absolute;
+            left: 0;
+            top: 2px;
+            font-size: 12px;
+            opacity: 0.75;
+        }
+        .tag-inline {
+            font-family: var(--font-chrome);
+            font-weight: 800;
+            font-size: 23px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-right: 6px;
+        }
+
+        /* Grid Helpers */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+            flex: 1;
+            min-height: 0;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            flex: 1;
+            min-height: 0;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ===========================================
+           SLIDE-SPECIFIC LAYOUTS
+           =========================================== */
+
+        /* 1. Cover Slide */
+        .cover-wrap {
+            position: absolute;
+            inset: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .cover-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cover-super {
+            font-family: var(--font-chrome);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .cover-center {
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .cover-hero {
+            font-family: var(--font-title-paperlogy);
+            font-size: 88px;
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -0.02em;
+            word-break: keep-all;
+        }
+        .cover-sub-stencil {
+            font-family: 'Stardos Stencil', serif;
+            font-size: 58px;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -0.015em;
+            text-transform: uppercase;
+        }
+        .cover-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-top: 8px;
+        }
+        .cover-pill {
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-family: var(--font-chrome);
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .cover-lockup {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            border-top: 2px solid rgba(10, 10, 10, 0.25);
+            padding-top: 28px;
+        }
+        .cover-brand {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .cover-mark {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            background: var(--orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Stardos Stencil', serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .cover-who-name {
+            font-family: var(--font-chrome);
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+        .cover-who-sub {
+            font-family: var(--font-body);
+            font-size: 22px;
+            opacity: 0.82;
+        }
+        .cover-date {
+            font-family: 'Stardos Stencil', serif;
+            font-size: 40px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        /* 2. Dark Agenda Slide with Organic SVG Blobs */
+        .agenda-wrap {
+            position: absolute;
+            inset: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .agenda-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .agenda-title {
+            font-family: 'Stardos Stencil', 'Noto Serif KR', serif;
+            font-size: 88px;
+            font-weight: 900;
+            color: var(--bone);
+            letter-spacing: -0.01em;
+        }
+        .agenda-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            grid-template-rows: repeat(2, 1fr);
+            gap: 32px;
+            flex: 1;
+            margin-top: 32px;
+            margin-bottom: 24px;
+        }
+        .agenda-item {
+            position: relative;
+            border-radius: var(--radius-tablet);
+            background: #121212;
+            border: 2px solid rgba(226, 220, 201, 0.16);
+            padding: 36px 40px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .organic-blob {
+            position: absolute;
+            right: -30px;
+            top: -20px;
+            width: 340px;
+            height: 340px;
+            z-index: 0;
+            opacity: 0.92;
+        }
+        .agenda-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            justify-content: space-between;
+        }
+        .agenda-num {
+            font-family: 'Stardos Stencil', serif;
+            font-size: 112px;
+            font-weight: 700;
+            line-height: 0.85;
+            letter-spacing: -0.02em;
+        }
+        .agenda-label {
+            font-family: var(--font-display);
+            font-size: 38px;
+            font-weight: 900;
+            color: var(--bone);
+            line-height: 1.18;
+            max-width: 78%;
+            word-break: keep-all;
+        }
+        .agenda-desc {
+            font-family: var(--font-body);
+            font-size: 23px;
+            color: var(--bone);
+            opacity: 0.86;
+            line-height: 1.5;
+            max-width: 82%;
+            word-break: keep-all;
+        }
+
+        /* 3. Section Divider (540px Mega Numeral on Black) */
+        .divider-num {
+            position: absolute;
+            top: 48px;
+            left: 64px;
+            font-family: 'Stardos Stencil', serif;
+            font-size: 540px;
+            font-weight: 700;
+            line-height: 0.82;
+            letter-spacing: -0.03em;
+            user-select: none;
+        }
+        .divider-eyebrow {
+            position: absolute;
+            top: 64px;
+            right: 64px;
+            font-family: var(--font-chrome);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--bone);
+            opacity: 0.85;
+        }
+        .divider-text-block {
+            position: absolute;
+            bottom: 84px;
+            right: 64px;
+            max-width: 1040px;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 20px;
+        }
+        .divider-headline {
+            font-family: var(--font-display);
+            font-size: 92px;
+            font-weight: 900;
+            line-height: 1.1;
+            color: var(--bone);
+            word-break: keep-all;
+        }
+        .divider-sub {
+            font-family: var(--font-body);
+            font-size: 28px;
+            line-height: 1.5;
+            color: var(--bone);
+            opacity: 0.82;
+            max-width: 820px;
+            word-break: keep-all;
+        }
+
+        /* 4. Matrix Table (Paper Card + Status Pills) */
+        .matrix-card {
+            background: var(--paper);
+            color: var(--ink);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            border: 1.5px solid rgba(10, 10, 10, 0.35);
+        }
+        .matrix-table {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        .matrix-table th {
+            background: var(--black);
+            color: var(--bone);
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 900;
+            padding: 20px 22px;
+            text-align: left;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            border-right: 1.5px solid rgba(226, 220, 201, 0.22);
+        }
+        .matrix-table th:last-child { border-right: none; }
+        .matrix-table td {
+            padding: 18px 22px;
+            border-bottom: 1.5px solid rgba(10, 10, 10, 0.35);
+            border-right: 1.5px solid rgba(10, 10, 10, 0.2);
+            font-family: var(--font-body);
+            font-size: 24px;
+            line-height: 1.45;
+            vertical-align: middle;
+        }
+        .matrix-table td:last-child { border-right: none; }
+        .matrix-table tr:last-child td { border-bottom: none; }
+        .matrix-row-label {
+            font-family: var(--font-display) !important;
+            font-size: 25px !important;
+            font-weight: 900;
+            word-break: keep-all;
+        }
+        .pill {
+            display: inline-block;
+            padding: 7px 18px;
+            border-radius: var(--radius-pill);
+            font-family: var(--font-chrome);
+            font-size: 21px;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .pill--yes { background: var(--teal); color: var(--bone); }
+        .pill--partial { background: var(--mustard); color: var(--ink); }
+        .pill--no { background: var(--magenta); color: var(--bone); }
+        .pill--note {
+            background: var(--paper);
+            color: var(--ink);
+            border: 1.5px solid var(--ink);
+        }
+
+        /* 5. Process Flow (5-Step / 4-Step Nodes + Timeline Bar) */
+        .process-row {
+            display: grid;
+            grid-template-columns: 1fr 36px 1fr 36px 1fr 36px 1fr;
+            align-items: stretch;
+            gap: 0;
+            flex: 1;
+            min-height: 0;
+        }
+        .process-arrow {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Stardos Stencil', serif;
+            font-size: 40px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+        .process-node {
+            border-radius: var(--radius-card);
+            padding: 28px 26px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .process-ordinal {
+            font-family: 'Stardos Stencil', serif;
+            font-size: 68px;
+            font-weight: 700;
+            line-height: 0.9;
+        }
+        .process-h3 {
+            font-family: var(--font-display);
+            font-size: 30px;
+            font-weight: 900;
+            line-height: 1.2;
+            word-break: keep-all;
+        }
+        .process-body {
+            font-family: var(--font-body);
+            font-size: 23px;
+            line-height: 1.55;
+            word-break: keep-all;
+        }
+        .timeline-bar {
+            background: var(--paper);
+            color: var(--ink);
+            border-radius: var(--radius-timeline);
+            height: 60px;
+            padding: 0 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            border: 1.5px solid rgba(10, 10, 10, 0.25);
+        }
+        .timeline-marker {
+            font-family: var(--font-chrome);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        /* 6. Quote Panel (Bowlby One Quote Mark + Stencil Quote) */
+        .quote-panel {
+            background: var(--magenta);
+            color: var(--ink);
+            border-radius: var(--radius-tablet);
+            padding: 52px 72px;
+            display: flex;
+            align-items: flex-start;
+            gap: 44px;
+            flex: 1;
+        }
+        .quote-mark {
+            font-family: var(--font-quote-mark);
+            font-size: 280px;
+            font-weight: 700;
+            line-height: 0.78;
+            flex-shrink: 0;
+            margin-top: 12px;
+        }
+        .quote-body-wrap {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            height: 100%;
+            gap: 24px;
+        }
+        .quote-text {
+            font-family: var(--font-display);
+            font-size: 48px;
+            font-weight: 900;
+            line-height: 1.28;
+            word-break: keep-all;
+        }
+        .quote-attribution {
+            font-family: var(--font-chrome);
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            border-top: 2px solid rgba(10, 10, 10, 0.35);
+            padding-top: 18px;
+        }
+
+        /* 7. Bar Chart Frame (Paper Card + Flat Legend Bars) */
+        .chart-frame {
+            background: var(--paper);
+            color: var(--ink);
+            border-radius: var(--radius-card);
+            padding: 32px 36px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+            border: 1.5px solid rgba(10, 10, 10, 0.3);
+        }
+        .chart-legend {
+            display: flex;
+            gap: 28px;
+            align-items: center;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-family: var(--font-chrome);
+            font-size: 22px;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .legend-bar {
+            width: 32px;
+            height: 8px;
+        }
+        .bar-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex: 1;
+            justify-content: center;
+        }
+        .bar-row {
+            display: grid;
+            grid-template-columns: 320px 1fr 120px;
+            align-items: center;
+            gap: 20px;
+        }
+        .bar-label {
+            font-family: var(--font-display);
+            font-size: 26px;
+            font-weight: 900;
+            word-break: keep-all;
+        }
+        .bar-track {
+            height: 44px;
+            background: rgba(10, 10, 10, 0.08);
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 10px;
+        }
+        .bar-val {
+            font-family: 'Stardos Stencil', serif;
+            font-size: 36px;
+            font-weight: 700;
+            text-align: right;
+        }
+
+        /* ===========================================
+           REVEAL ANIMATIONS
+           =========================================== */
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity var(--duration-normal) var(--ease-out-expo),
+                        transform var(--duration-normal) var(--ease-out-expo);
+        }
+        .slide.visible .reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-d1 { transition-delay: 0.06s; }
+        .reveal-d2 { transition-delay: 0.14s; }
+        .reveal-d3 { transition-delay: 0.22s; }
+        .reveal-d4 { transition-delay: 0.30s; }
+        .reveal-d5 { transition-delay: 0.38s; }
+
+        /* ===========================================
+           SVG CHART ANIMATIONS & GLOSSARY BAR
+           =========================================== */
+        .svg-bar-v {
+            transform-box: fill-box;
+            transform-origin: bottom;
+            transform: scaleY(0);
+            transition: transform 0.65s var(--ease-out-expo);
+        }
+        .slide.visible .svg-bar-v {
+            transform: scaleY(1);
+        }
+
+        .svg-bar-h {
+            transform-box: fill-box;
+            transform-origin: left;
+            transform: scaleX(0);
+            transition: transform 0.7s var(--ease-out-expo);
+        }
+        .slide.visible .svg-bar-h {
+            transform: scaleX(1);
+        }
+
+        .svg-line-draw {
+            stroke-dasharray: 1600;
+            stroke-dashoffset: 1600;
+            transition: stroke-dashoffset 1.3s var(--ease-out-expo) 0.15s;
+        }
+        .slide.visible .svg-line-draw {
+            stroke-dashoffset: 0;
+        }
+
+        .svg-node-pop {
+            opacity: 0;
+            transition: opacity 0.45s ease 0.55s;
+        }
+        .slide.visible .svg-node-pop {
+            opacity: 1;
+        }
+
+        /* Bottom Acronym Glossary Strip */
+        .glossary-bar {
+            background: var(--paper);
+            color: var(--ink);
+            border: 1.5px solid rgba(10, 10, 10, 0.28);
+            border-radius: 14px;
+            padding: 10px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 22px;
+            flex-shrink: 0;
+            font-family: var(--font-body);
+            font-size: 18.5px;
+            line-height: 1.35;
+        }
+        .slide--black .glossary-bar {
+            background: #161616;
+            color: var(--bone);
+            border-color: rgba(226, 220, 201, 0.25);
+        }
+        .glossary-tag {
+            font-family: var(--font-chrome);
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            background: var(--ink);
+            color: var(--bone);
+            padding: 3px 10px;
+            border-radius: 999px;
+            flex-shrink: 0;
+        }
+        .slide--black .glossary-tag {
+            background: var(--bone);
+            color: var(--ink);
+        }
+        .glossary-item strong {
+            font-weight: 700;
+        }
+
+        /* ===========================================
+           OUTSIDE-STAGE CONTROLS & INLINE EDITING
+           =========================================== */
+        .deck-controls {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            background: rgba(10, 10, 10, 0.86);
+            border: 1px solid rgba(226, 220, 201, 0.28);
+            color: var(--bone);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-family: var(--font-chrome);
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            backdrop-filter: blur(8px);
+        }
+        .deck-btn {
+            background: transparent;
+            border: none;
+            color: var(--bone);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 999px;
+            transition: background 0.2s ease;
+        }
+        .deck-btn:hover {
+            background: rgba(226, 220, 201, 0.16);
+        }
+        .deck-counter {
+            min-width: 68px;
+            text-align: center;
+        }
+
+        /* Inline Editing (JS-controlled hover + 400ms delay) */
+        .edit-hotzone {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 80px;
+            height: 80px;
+            z-index: 10000;
+            cursor: pointer;
+        }
+        .edit-toggle {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: var(--black);
+            color: var(--bone);
+            border: 1.5px solid var(--bone);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-family: var(--font-chrome);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, background 0.2s ease;
+            z-index: 10001;
+        }
+        .edit-toggle.show,
+        .edit-toggle.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .edit-toggle.active {
+            background: var(--orange);
+            color: var(--ink);
+            border-color: var(--ink);
+        }
+        .edit-save-btn {
+            position: fixed;
+            top: 20px;
+            left: 145px;
+            background: var(--teal);
+            color: var(--bone);
+            border: 1.5px solid var(--bone);
+            border-radius: 999px;
+            padding: 8px 16px;
+            font-family: var(--font-chrome);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            cursor: pointer;
+            display: none;
+            z-index: 10001;
+        }
+        body.edit-mode .edit-save-btn {
+            display: block;
+        }
+        body.edit-mode [data-editable] {
+            outline: 1.5px dashed rgba(238, 122, 46, 0.7);
+            outline-offset: 4px;
+            cursor: text;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Inline Edit Controls -->
+    <div class="edit-hotzone" title="편집 모드 (E)"></div>
+    <button class="edit-toggle" id="editToggle" title="Edit mode (E)">EDIT (E)</button>
+    <button class="edit-save-btn" id="editSaveBtn" title="Save HTML (Ctrl+S)">SAVE HTML</button>
+
+    <div class="deck-viewport">
+        <main class="deck-stage" id="deckStage">
+
+            <!-- ===========================================
+                 SLIDE 01: COVER
+                 =========================================== -->
+            <section class="slide slide--bone active" data-label="Cover">
+                <div class="cover-wrap">
+                    <div class="cover-top-row reveal reveal-d1">
+                        <span class="cover-super">AI WEEKLY BRIEFING · VOL. 50</span>
+                        <span class="cover-super">STENCIL &amp; TABLET EDITION</span>
+                    </div>
+
+                    <div class="cover-center">
+                        <h1 class="cover-hero reveal reveal-d2">
+                            <span class="text-orange">1.1T 오픈 웨이트</span> 경쟁부터 온프레미스 팩토리,<br>완전동형암호와 세포 시뮬레이션까지
+                        </h1>
+                        <p class="cover-sub-stencil reveal reveal-d3">
+                            AI WEEKLY <span class="text-orange">W50</span> REPORT
+                        </p>
+                        <div class="cover-pills reveal reveal-d4">
+                            <span class="cover-pill fill-orange">01. OPEN WEIGHT &amp; GEMINI 4</span>
+                            <span class="cover-pill fill-magenta">02. ENTERPRISE &amp; HARDWARE</span>
+                            <span class="cover-pill fill-teal">03. FHE &amp; PQC SECURITY</span>
+                            <span class="cover-pill fill-mustard">04. CELLGEMMA &amp; MEDIA</span>
+                        </div>
+                    </div>
+
+                    <div class="cover-lockup reveal reveal-d5">
+                        <div class="cover-brand">
+                            <div class="cover-mark">50</div>
+                            <div>
+                                <div class="cover-who-name">LLM-WIKI CURATION</div>
+                                <div class="cover-who-sub">19개 핵심 AI 뉴스 심층 구조화 브리핑</div>
+                            </div>
+                        </div>
+                        <div class="cover-date">DEC 2026</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 02: AGENDA (DARK FIELD + ORGANIC BLOBS)
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Agenda">
+                <div class="agenda-wrap">
+                    <div class="agenda-header reveal reveal-d1">
+                        <h2 class="agenda-title">WEEK 50 AGENDA</h2>
+                        <span class="font-chrome text-bone" style="font-size: 26px; opacity: 0.78;">4 KEY THEMES · 19 BRIEFINGS</span>
+                    </div>
+
+                    <div class="agenda-grid">
+                        <!-- 01 -->
+                        <div class="agenda-item reveal reveal-d1">
+                            <svg class="organic-blob" viewBox="0 0 200 200" aria-hidden="true">
+                                <path fill="#EE7A2E" d="M44.7,-68.5C58.2,-61.6,69.6,-50.1,76.8,-36.2C84,-22.3,87,-6.1,84.4,9.2C81.8,24.5,73.5,38.9,62.3,50.8C51.1,62.7,37,72.1,21.5,76.8C6,81.5,-10.9,81.4,-26.5,76.5C-42.1,71.6,-56.4,61.9,-66.3,48.6C-76.2,35.3,-81.7,18.4,-81.2,1.6C-80.7,-15.2,-74.2,-31.9,-63.6,-45.2C-53,-58.5,-38.3,-68.4,-23.1,-74.1C-7.9,-79.8,7.8,-81.3,22.9,-77.5C38,-73.7,31.2,-75.4,44.7,-68.5Z" transform="translate(100 100)" />
+                            </svg>
+                            <div class="agenda-content">
+                                <div class="agenda-num text-orange">01</div>
+                                <div class="agenda-label">오픈 웨이트 &amp; 프런티어 모델 가속</div>
+                                <div class="agenda-desc">Amazon Ergo(1.1T), MiniMax M4(2.74T), Google Gemini 4 시리즈 5.6배 가속 및 주기율표 라인업</div>
+                            </div>
+                        </div>
+
+                        <!-- 02 -->
+                        <div class="agenda-item reveal reveal-d2">
+                            <svg class="organic-blob" viewBox="0 0 200 200" aria-hidden="true">
+                                <path fill="#C73B7A" d="M49.2,-72.6C63.1,-65.1,73.3,-50.8,79.1,-35.3C84.9,-19.8,86.3,-3.1,82.6,12.5C78.9,28.1,70.1,42.6,58.1,54.1C46.1,65.6,30.9,74.1,14.5,78.1C-1.9,82.1,-19.5,81.6,-34.7,74.6C-49.9,67.6,-62.7,54.1,-71.3,38.4C-79.9,22.7,-84.3,4.8,-81.4,-12.1C-78.5,-29,-68.3,-44.9,-54.7,-56.6C-41.1,-68.3,-24.1,-75.8,-6.7,-77.5C10.7,-79.2,35.3,-80.1,49.2,-72.6Z" transform="translate(100 100)" />
+                            </svg>
+                            <div class="agenda-content">
+                                <div class="agenda-num text-magenta">02</div>
+                                <div class="agenda-label">엔터프라이즈 온프레미스 &amp; AI 기기</div>
+                                <div class="agenda-desc">AWS AI Factories × OpenAI/Anthropic 온프레미스, Meta 'Muse Charm' $299 독립형 에이전트</div>
+                            </div>
+                        </div>
+
+                        <!-- 03 -->
+                        <div class="agenda-item reveal reveal-d3">
+                            <svg class="organic-blob" viewBox="0 0 200 200" aria-hidden="true">
+                                <path fill="#2D7E73" d="M41.3,-66.8C54.1,-59.8,65.6,-49.4,73.2,-36.4C80.8,-23.4,84.5,-7.8,82.8,7.2C81.1,22.2,74,36.6,63.3,48.3C52.6,60,38.3,69,22.8,74.3C7.3,79.6,-9.4,81.2,-25.2,76.8C-41,72.4,-55.9,62,-66.6,48.4C-77.3,34.8,-83.8,18,-83.4,1.2C-83,-15.6,-75.7,-32.4,-64.4,-45.7C-53.1,-59,-37.8,-68.8,-22.2,-74.3C-6.6,-79.8,9.3,-81,24.4,-76.4C39.5,-71.8,28.5,-73.8,41.3,-66.8Z" transform="translate(100 100)" />
+                            </svg>
+                            <div class="agenda-content">
+                                <div class="agenda-num text-teal">03</div>
+                                <div class="agenda-label">프라이버시 AI &amp; 양자내성암호(PQC)</div>
+                                <div class="agenda-desc">Belfort Labs Bel-0 완전동형암호 LLM 및 글로벌 빅테크 8개사 PQC 전환 공동성명</div>
+                            </div>
+                        </div>
+
+                        <!-- 04 -->
+                        <div class="agenda-item reveal reveal-d4">
+                            <svg class="organic-blob" viewBox="0 0 200 200" aria-hidden="true">
+                                <path fill="#D8A93B" d="M46.5,-71.2C60.2,-63.4,71.2,-50.1,78.1,-34.9C85,-19.7,87.8,-2.6,84.5,13.4C81.2,29.4,71.8,44.3,59.3,55.7C46.8,67.1,31.2,75,14.6,78.5C-2,82,-19.6,81.1,-35.1,74.1C-50.6,67.1,-64,54,-72.6,38.2C-81.2,22.4,-85,3.9,-81.8,-13.4C-78.6,-30.7,-68.4,-46.8,-54.7,-58.1C-41,-69.4,-23.8,-75.9,-6.6,-77.1C10.6,-78.3,32.8,-79,46.5,-71.2Z" transform="translate(100 100)" />
+                            </svg>
+                            <div class="agenda-content">
+                                <div class="agenda-num text-mustard">04</div>
+                                <div class="agenda-label">과학 AI 혁신 &amp; 미디어 생태계</div>
+                                <div class="agenda-desc">DeepMind CellGemma(암세포 표적 발굴) &amp; MedGemma 2, Apple Siri 20+ 뉴스 매체 계약</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="footer-chrome" style="position: static; opacity: 0.7;">
+                        <span>DEC 2026 · W50</span>
+                        <span>AI WEEKLY BRIEFING</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 03: SECTION 01 DIVIDER
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Section 01">
+                <div class="divider-num text-orange reveal reveal-d1">01</div>
+                <div class="divider-eyebrow reveal reveal-d2">SECTION 01 · FRONTIER &amp; OPEN WEIGHT</div>
+                <div class="divider-text-block reveal reveal-d3">
+                    <h2 class="divider-headline">오픈 웨이트 1T+ 시대와<br>모델 성능 가속 경쟁</h2>
+                    <p class="divider-sub">
+                        아마존 Ergo(1.1T)의 미국 오픈 모델 1위 등극, MiniMax M4(2.74T)의 SSD KV 캐시 혁신,
+                        그리고 구글 Gemini 4의 5.6배 성능 개선 가속까지.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 04: AMAZON ERGO (TABLET CARDS)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Amazon Ergo">
+                <header class="topbar">
+                    <span>01 / OPEN WEIGHT MODELS</span>
+                    <div class="topbar-right">
+                        <span>AMAZON ERGO</span>
+                        <span>TRAINIUM3SR</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="action-bar reveal reveal-d1">
+                        <span class="action-bar-tag">US OPEN WEIGHT #1</span>
+                        <span class="action-bar-sep"></span>
+                        <span class="action-bar-text">아마존 Ergo, 미국 오픈 웨이트 최고 성능 — GPT-6.1 Terra(medium)와 동점</span>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="tablet fill-orange reveal reveal-d2">
+                            <div class="tablet-num">1.1<span class="tablet-num-suffix">T</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">MoE 아키텍처 &amp; 1M 컨텍스트</h3>
+                                <p class="tablet-body">
+                                    전체 1.1조 개, 토큰당 활성 550억 개(본문 1부 표기 55억) 파라미터. 100만 토큰 컨텍스트 윈도우와 텍스트 입출력을 지원하며 Bedrock 및 Hugging Face로 제공.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-teal reveal reveal-d3">
+                            <div class="tablet-num">2.2<span class="tablet-num-suffix">K/S</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">Trainium3SR 초당 2,200 토큰</h3>
+                                <p class="tablet-body">
+                                    SRAM 기반 디코딩 칩 Trainium3SR 결합 시 초당 2,200 출력 토큰 달성. 차세대 Trainium4는 연산 10배·대역폭 5배·메모리 용량 2배 목표로 개발 순항 중.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-mustard reveal reveal-d4">
+                            <div class="tablet-num">38<span class="tablet-num-suffix">PT</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">AAII 38점 &amp; 코딩·실무 우위</h3>
+                                <p class="tablet-body">
+                                    Terminal-Bench 4.1 49%, FrontierCode 2.0.1 29%, AA-Briefcase Elo 1,633점, AutomationBench 부분 69%/완전 40%. API 입력 $1 / 출력 $3(1M 토큰).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>MoE(Mixture of Experts)</strong>: 입력마다 일부 전문가 신경망만 활성화하는 희소 구조</span>
+                        <span class="glossary-item"><strong>AAII(Artificial Analysis Intelligence Index)</strong>: AI 지능 종합 벤치마크</span>
+                        <span class="glossary-item"><strong>API(Application Programming Interface)</strong>: 응용 프로그램 연동 인터페이스</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · AMAZON ERGO</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 05: BENCHMARK MATRIX
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Open Weight Matrix">
+                <header class="topbar">
+                    <span>01 / OPEN WEIGHT MODELS</span>
+                    <div class="topbar-right">
+                        <span>BENCHMARK COMPARISON</span>
+                        <span>AAII &amp; PRICING</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">오픈 웨이트 &amp; 프런티어 모델 스펙 매트릭스</h2>
+                        <p class="page-subhead">아마존 Ergo, Inkling 2 Small, GPT-6.1 Terra 및 MiniMax M4 주요 지표 비교</p>
+                    </div>
+
+                    <div class="matrix-card reveal reveal-d2">
+                        <table class="matrix-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 24%;">구분 / 지표</th>
+                                    <th style="width: 19%; background: var(--orange); color: var(--ink);">★ AMAZON ERGO</th>
+                                    <th style="width: 19%;">INKLING 2 SMALL</th>
+                                    <th style="width: 19%;">GPT-6.1 TERRA</th>
+                                    <th style="width: 19%; background: var(--magenta); color: var(--bone);">★ MINIMAX-M4</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="matrix-row-label">AAII 지능 지수 (v5.0.2)</td>
+                                    <td style="background: rgba(238, 122, 46, 0.14);"><span class="pill pill--yes">38점 (미국 오픈 1위)</span></td>
+                                    <td><span class="pill pill--partial">31점</span></td>
+                                    <td><span class="pill pill--yes">51점 (max) / 38 (med)</span></td>
+                                    <td style="background: rgba(199, 59, 122, 0.14);"><span class="pill pill--yes">47점 (오픈 최상위)</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="matrix-row-label">코딩 벤치마크</td>
+                                    <td style="background: rgba(238, 122, 46, 0.14);">TB4.1 <strong>49%</strong> · FC <strong>29%</strong></td>
+                                    <td>TB4.1 14% · FC 25%</td>
+                                    <td><span class="pill pill--note">비공개</span></td>
+                                    <td style="background: rgba(199, 59, 122, 0.14);">SW·반도체 설계 강화</td>
+                                </tr>
+                                <tr>
+                                    <td class="matrix-row-label">추론 토큰 / 비용</td>
+                                    <td style="background: rgba(238, 122, 46, 0.14);">13.9만 개 · 작업당 $1.64</td>
+                                    <td>15.0만 개 · 작업당 $1.18</td>
+                                    <td><span class="pill pill--yes">1.1만 개 (12.6배↓)</span></td>
+                                    <td style="background: rgba(199, 59, 122, 0.14);">초당 100토큰 생성</td>
+                                </tr>
+                                <tr>
+                                    <td class="matrix-row-label">API 가격 (1M당)</td>
+                                    <td style="background: rgba(238, 122, 46, 0.14);">입력 $1.0 / 출력 $3.0</td>
+                                    <td><span class="pill pill--note">경량 티어</span></td>
+                                    <td><span class="pill pill--no">독점 유료</span></td>
+                                    <td style="background: rgba(199, 59, 122, 0.14);"><span class="pill pill--yes">입력 $0.8 / 출력 $3.1</span></td>
+                                </tr>
+                                <tr>
+                                    <td class="matrix-row-label">가중치 공개 &amp; 조건</td>
+                                    <td style="background: rgba(238, 122, 46, 0.14);"><span class="pill pill--partial">매출 $2천만↑ 별도계약</span></td>
+                                    <td><span class="pill pill--yes">오픈 웨이트</span></td>
+                                    <td><span class="pill pill--no">비공개</span></td>
+                                    <td style="background: rgba(199, 59, 122, 0.14);"><span class="pill pill--partial">안전성 평가 후 공개</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d3">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>AAII(Artificial Analysis Intelligence Index)</strong>: AI 지능 종합 벤치마크</span>
+                        <span class="glossary-item"><strong>TB4.1(Terminal-Bench 4.1)</strong>: 터미널 환경 코딩 에이전트 평가</span>
+                        <span class="glossary-item"><strong>FC(FrontierCode 2.0.1)</strong>: 고난도 소프트웨어 엔지니어링 벤치마크</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · MODEL MATRIX</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 06: AAII v5.0.2 ANIMATED SVG CHART
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="AAII v5.0.2 SVG">
+                <header class="topbar">
+                    <span>01 / OPEN WEIGHT MODELS</span>
+                    <div class="topbar-right">
+                        <span>ARTIFICIAL ANALYSIS</span>
+                        <span>INTELLIGENCE INDEX V5.0.2</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 14px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 56px;">AAII v5.0.2: MINIMAX-M4 · AMAZON ERGO · QWEN4 35B A3B</h2>
+                        <p class="page-subhead" style="font-size: 24px;">30개 주요 모델 비교 중 MiniMax-M4(47점), Amazon Ergo(38점), Qwen4 35B A3B(25점)의 위치 (SVG 애니메이션 차트)</p>
+                    </div>
+
+                    <div class="reveal reveal-d2" style="background: var(--paper); border-radius: 22px; border: 2px solid var(--ink); padding: 14px 20px 8px; flex: 1; min-height: 0; display: flex; flex-direction: column;">
+                        <svg id="aaiiSvg" viewBox="0 0 1740 500" style="width: 100%; height: 100%; overflow: visible;" aria-label="AAII v5.0.2 30 Models Bar Chart"></svg>
+                    </div>
+
+                    <div class="grid-3 reveal reveal-d3" style="flex: 0 0 auto; gap: 18px;">
+                        <div class="color-card fill-magenta" style="padding: 14px 20px; gap: 4px;">
+                            <span class="card-kicker" style="color: var(--bone); opacity: 0.92; font-size: 19px;">HIGHLIGHT 01 · MINIMAX-M4 (47점)</span>
+                            <p class="font-body" style="font-size: 20px; color: var(--bone); line-height: 1.4;">
+                                Kimi K3.1 Pro(47점)와 동점으로 오픈 웨이트 최상위권 — Muse Wonder Full(50점) 직후 순위.
+                            </p>
+                        </div>
+                        <div class="color-card fill-orange" style="padding: 14px 20px; gap: 4px;">
+                            <span class="card-kicker" style="font-size: 19px;">HIGHLIGHT 02 · AMAZON ERGO (38점)</span>
+                            <p class="font-body" style="font-size: 20px; line-height: 1.4;">
+                                미국 오픈 웨이트 모델 1위 — Claude Haiku 5.5(37점), Inkling 2 Small(31점) 상회.
+                            </p>
+                        </div>
+                        <div class="color-card fill-teal" style="padding: 14px 20px; gap: 4px;">
+                            <span class="card-kicker" style="color: var(--bone); opacity: 0.92; font-size: 19px;">HIGHLIGHT 03 · QWEN4 35B A3B (25점)</span>
+                            <p class="font-body" style="font-size: 20px; color: var(--bone); line-height: 1.4;">
+                                활성 3B 경량 MoE로 Inkling 2 Mini(20점), K2 Horizon 375B(18점) 등을 앞서는 고효율.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>AAII(Artificial Analysis Intelligence Index)</strong>: 9개 핵심 평가 기반 종합 지능 지수</span>
+                        <span class="glossary-item"><strong>API(Application Programming Interface)</strong>: 외부 애플리케이션 연동 인터페이스</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · AAII V5.0.2</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 06: MINIMAX M4
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="MiniMax M4">
+                <header class="topbar">
+                    <span>01 / OPEN WEIGHT MODELS</span>
+                    <div class="topbar-right">
+                        <span>MINIMAX M4</span>
+                        <span>MSA2 &amp; MFLASHKV</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">MINIMAX M4: 2.74조 MoE와 중국산 가속기 자립</h2>
+                        <p class="page-subhead">SSD 기반 KV 캐시 오프로딩으로 HBM 병목을 우회하고 프런티어 성능·경량 경제성을 동시에 강조</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="tablet fill-blue reveal reveal-d2">
+                            <div class="tablet-num">2.74<span class="tablet-num-suffix">T</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">초거대 MoE &amp; 1M 컨텍스트</h3>
+                                <p class="tablet-body">
+                                    전체 파라미터 2.74조 개, 활성 파라미터 660억 개, 100만 토큰 컨텍스트 윈도우 지원. SW 엔지니어링·AI 자기개선·반도체 설계·3D·영상 제작 등 전방위 강화.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-sienna reveal reveal-d3">
+                            <div class="tablet-num">3<span class="tablet-num-suffix">×</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">MSA2 &amp; MFlashKV 메모리 혁신</h3>
+                                <p class="tablet-body">
+                                    KV 캐시를 HBM에서 SSD로 이전해 특정 반도체 의존도를 축소. 화웨이 Ascend 950DT 및 알리바바 T-Head M890 활용 시 Kimi K3.1(GB300) 대비 3배 처리량(자체 테스트).
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-olive reveal reveal-d4">
+                            <div class="tablet-num">100<span class="tablet-num-suffix">T/S</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">초저가 API &amp; 순차 오픈</h3>
+                                <p class="tablet-body">
+                                    초당 100토큰 생성 속도. 100만 토큰당 입력 $0.8 / 출력 $3.1의 공격적 가격 책정. API·M Plan·MiniMax Code로 우선 제공 후 안전성 평가를 거쳐 가중치 공개 예정.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>MoE(Mixture of Experts)</strong>: 전문가 혼합 구조</span>
+                        <span class="glossary-item"><strong>KV Cache(Key-Value Cache)</strong>: 어텐션 연산 재사용 메모리</span>
+                        <span class="glossary-item"><strong>HBM(High Bandwidth Memory)</strong>: 고대역폭 메모리</span>
+                        <span class="glossary-item"><strong>SSD(Solid State Drive)</strong>: 비휘발성 반도체 저장장치</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · MINIMAX M4</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 07: GOOGLE GEMINI 4 ACCELERATION
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Gemini 4 Acceleration">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>GOOGLE GEMINI 4</span>
+                        <span>PROGRESS INDEX</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">구글 GEMINI 4: 성능 개선 속도 5.6배 가속</h2>
+                        <p class="page-subhead">9월 29일 이후 Argon·Carbon·Hydrogen·Neon 4종 연쇄 출시로 선두권과의 격차 급속 축소</p>
+                    </div>
+
+                    <div class="grid-2" style="grid-template-columns: 1.15fr 0.85fr;">
+                        <!-- Bar Chart Frame -->
+                        <div class="chart-frame reveal reveal-d2">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="font-display" style="font-size: 32px;">ARTIFICIAL ANALYSIS PROGRESS INDEX</span>
+                                <div class="chart-legend">
+                                    <span class="legend-item"><span class="legend-bar fill-orange"></span>선두 모델 점수</span>
+                                </div>
+                            </div>
+
+                            <div class="bar-list">
+                                <div class="bar-row">
+                                    <div class="bar-label">CLAUDE FABLE 5.2</div>
+                                    <div class="bar-track"><div class="bar-fill fill-teal" style="width: 96%;"></div></div>
+                                    <div class="bar-val">368</div>
+                                </div>
+                                <div class="bar-row">
+                                    <div class="bar-label">GPT-6.2 ASTRA</div>
+                                    <div class="bar-track"><div class="bar-fill fill-blue" style="width: 93%;"></div></div>
+                                    <div class="bar-val">365</div>
+                                </div>
+                                <div class="bar-row">
+                                    <div class="bar-label">GEMINI 4 NEON</div>
+                                    <div class="bar-track"><div class="bar-fill fill-orange" style="width: 90%;"></div></div>
+                                    <div class="bar-val">361</div>
+                                </div>
+                            </div>
+
+                            <div class="action-bar action-bar--teal" style="padding: 18px 24px;">
+                                <span class="action-bar-tag">GEMINI 4 LIVE</span>
+                                <span class="action-bar-sep"></span>
+                                <span class="action-bar-text" style="font-size: 26px;">첫 음성 응답 0.39초 · 70개 이상 언어 실시간 번역(Live Translate) 동시 공개</span>
+                            </div>
+                        </div>
+
+                        <!-- Stat Tablets -->
+                        <div style="display: flex; flex-direction: column; gap: 24px;">
+                            <div class="tablet fill-orange reveal reveal-d3" style="flex: 1;">
+                                <div class="tablet-num" style="font-size: 148px;">5.6<span class="tablet-num-suffix">×</span></div>
+                                <div class="tablet-bottom">
+                                    <h3 class="tablet-title">주당 성능 개선 폭 급등</h3>
+                                    <p class="tablet-body">
+                                        2월 Gemini 3.1 Pro~9월 3.8 Flash까지 주당 +0.8점 → 9월 29일 Gemini 4 시리즈 이후 주당 +4.5점으로 5.6배 가속.
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="color-card fill-paper reveal reveal-d4" style="border: 1.5px solid rgba(10,10,10,0.3);">
+                                <span class="card-kicker">STRATEGIC IMPLICATION</span>
+                                <p class="font-body" style="font-size: 24px;">
+                                    앤트로픽·오픈AI 대비 근소한 3위까지 추격하며 두 달 만에 모델 개발 템포를 완전히 전환.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>AA(Artificial Analysis)</strong>: AI 모델 성능·가격·속도 독립 벤치마크 기관</span>
+                        <span class="glossary-item"><strong>Progress Index(성능 발전 지수)</strong>: 시대별 최고 성능 모델의 누적 개선 지표</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · GEMINI 4 PROGRESS</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 09: GEMINI 4 RECURSIVE ACCELERATION (SVG)
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Gemini 4 Recursive SVG">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>GOOGLE GEMINI 4</span>
+                        <span>RECURSIVE SELF-IMPROVEMENT</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 18px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 62px; color: var(--bone);">더 뛰어난 GEMINI가 다음 GEMINI의 개발을 가속</h2>
+                        <p class="page-subhead" style="font-size: 25px; color: var(--bone); opacity: 0.85;">Argon → Carbon → Hydrogen → Neon 세대별 연쇄 개선을 통한 재귀적 자기개선 가속 곡선</p>
+                    </div>
+
+                    <!-- Top 4-Stage Pipeline -->
+                    <div class="reveal reveal-d2" style="display: grid; grid-template-columns: 1fr 48px 1fr 48px 1fr 48px 1fr; align-items: center; gap: 0; flex: 0 0 auto;">
+                        <div style="background: #101622; border: 2.5px solid #3F73B7; border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; gap: 16px;">
+                            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 L22 14 L34 18 L22 22 L18 34 L14 22 L2 18 L14 14 Z" fill="#5B9BFF"/></svg>
+                            <div>
+                                <div class="font-chrome" style="font-size: 20px; color: var(--bone); opacity: 0.78;">GEMINI 4</div>
+                                <div class="font-display" style="font-size: 30px; color: var(--bone); border-bottom: 3px solid var(--orange); padding-bottom: 2px;">ARGON</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; font-family: 'Stardos Stencil', serif; font-size: 36px; color: var(--bone);">→</div>
+
+                        <div style="background: #101622; border: 2.5px solid #3F73B7; border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; gap: 16px;">
+                            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 L22 14 L34 18 L22 22 L18 34 L14 22 L2 18 L14 14 Z" fill="#5B9BFF"/></svg>
+                            <div>
+                                <div class="font-chrome" style="font-size: 20px; color: var(--bone); opacity: 0.78;">GEMINI 4</div>
+                                <div class="font-display" style="font-size: 30px; color: var(--bone); border-bottom: 3px solid var(--orange); padding-bottom: 2px;">CARBON</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; font-family: 'Stardos Stencil', serif; font-size: 36px; color: var(--bone);">→</div>
+
+                        <div style="background: #101622; border: 2.5px solid #3F73B7; border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; gap: 16px;">
+                            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 L22 14 L34 18 L22 22 L18 34 L14 22 L2 18 L14 14 Z" fill="#5B9BFF"/></svg>
+                            <div>
+                                <div class="font-chrome" style="font-size: 20px; color: var(--bone); opacity: 0.78;">GEMINI 4</div>
+                                <div class="font-display" style="font-size: 30px; color: var(--bone); border-bottom: 3px solid var(--orange); padding-bottom: 2px;">HYDROGEN</div>
+                            </div>
+                        </div>
+                        <div style="text-align: center; font-family: 'Stardos Stencil', serif; font-size: 36px; color: var(--bone);">→</div>
+
+                        <div style="background: #101622; border: 2.5px solid #5B9BFF; border-radius: 18px; padding: 18px 20px; display: flex; align-items: center; gap: 16px;">
+                            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 2 L22 14 L34 18 L22 22 L18 34 L14 22 L2 18 L14 14 Z" fill="#5B9BFF"/></svg>
+                            <div>
+                                <div class="font-chrome" style="font-size: 20px; color: var(--bone); opacity: 0.78;">GEMINI 4</div>
+                                <div class="font-display" style="font-size: 30px; color: var(--bone); border-bottom: 3px solid var(--orange); padding-bottom: 2px;">NEON</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Exponential Acceleration SVG Chart -->
+                    <div class="reveal reveal-d3" style="background: #0D0F14; border: 1.5px solid rgba(226, 220, 201, 0.22); border-radius: 22px; padding: 20px 32px; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;">
+                        <svg viewBox="0 0 1660 470" style="width: 100%; height: 100%;" aria-label="Recursive Self-Improvement Acceleration Curve">
+                            <!-- Axes -->
+                            <line x1="110" y1="26" x2="110" y2="400" stroke="#E2DCC9" stroke-width="2.5" opacity="0.7"/>
+                            <line x1="110" y1="400" x2="1580" y2="400" stroke="#E2DCC9" stroke-width="2.5" opacity="0.7"/>
+
+                            <!-- Axis Labels -->
+                            <text x="58" y="215" text-anchor="middle" transform="rotate(-90 58 215)" font-family="Paperlogy, Noto Sans KR, sans-serif" font-size="26" font-weight="700" fill="#E2DCC9">AI 성능</text>
+                            <text x="845" y="450" text-anchor="middle" font-family="Paperlogy, Noto Sans KR, sans-serif" font-size="26" font-weight="700" fill="#E2DCC9">시간 →</text>
+
+                            <!-- Linear Constant Pace (Dashed) -->
+                            <line x1="110" y1="398" x2="1550" y2="128" stroke="#E2DCC9" stroke-width="3.5" stroke-dasharray="12 10" opacity="0.75"/>
+                            <text x="640" y="255" text-anchor="middle" font-family="Paperlogy, Noto Sans KR, sans-serif" font-size="26" font-weight="600" fill="#E2DCC9" opacity="0.88">일정한 발전 속도</text>
+
+                            <!-- Exponential Recursive Self-Improvement Curve (Animated) -->
+                            <path class="svg-line-draw" fill="none" stroke="#4D90FE" stroke-width="8" stroke-linecap="round"
+                                d="M 110 398 C 480 396, 860 388, 1120 330 C 1320 285, 1430 160, 1545 32"/>
+
+                            <!-- Callout Label -->
+                            <text class="svg-node-pop" x="1220" y="110" text-anchor="middle" font-family="Paperlogy, Noto Sans KR, sans-serif" font-size="30" font-weight="800" fill="#4D90FE">재귀적 자기개선 가속</text>
+                        </svg>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>Recursive Self-Improvement(재귀적 자기개선)</strong>: 이전 세대 AI가 다음 세대 AI의 연구·학습·코드를 가속하는 선순환 구조</span>
+                        <span class="glossary-item"><strong>Gemini 4 Series(Argon·Carbon·Hydrogen·Neon)</strong>: 구글 4세대 프런티어 모델 계보</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · RECURSIVE ACCELERATION</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 09: PRETRAINING LOSS OVER TIME (SVG)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Pretraining Loss SVG">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>ANTHROPIC &amp; OPENAI</span>
+                        <span>PRETRAINING LOSS OVER TIME</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 62px;">PRETRAINING LOSS OVER TIME: ANTHROPIC VS OPENAI</h2>
+                        <p class="page-subhead" style="font-size: 25px;">코드베이스별 사전학습 손실(Log Scale) 감소 추이 — Fable 5.2 및 GPT-6.2 Astra와 내부 미공개 모델까지</p>
+                    </div>
+
+                    <div class="grid-2 reveal reveal-d2" style="gap: 24px;">
+                        <!-- Anthropic Panel -->
+                        <div class="chart-frame" style="padding: 20px 24px; gap: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="font-display" style="font-size: 32px; color: var(--sienna);">ANTHROPIC</span>
+                                <div class="chart-legend" style="gap: 16px;">
+                                    <span class="legend-item" style="font-size: 16px;"><span class="legend-bar fill-sienna" style="width: 16px; height: 16px; border-radius: 999px;"></span>Released</span>
+                                    <span class="legend-item" style="font-size: 16px;"><span class="legend-bar" style="width: 16px; height: 16px; border-radius: 999px; border: 3px solid var(--ink);"></span>Internal</span>
+                                </div>
+                            </div>
+                            <svg viewBox="0 0 820 430" style="width: 100%; height: 100%;" aria-label="Anthropic Pretraining Loss">
+                                <!-- Grid lines -->
+                                <g stroke="rgba(10,10,10,0.12)" stroke-width="1">
+                                    <line x1="75" y1="30" x2="795" y2="30"/><line x1="75" y1="98" x2="795" y2="98"/>
+                                    <line x1="75" y1="166" x2="795" y2="166"/><line x1="75" y1="234" x2="795" y2="234"/>
+                                    <line x1="75" y1="302" x2="795" y2="302"/><line x1="75" y1="370" x2="795" y2="370"/>
+                                </g>
+                                <!-- Axes -->
+                                <line x1="75" y1="20" x2="75" y2="375" stroke="#0A0A0A" stroke-width="2"/>
+                                <line x1="75" y1="375" x2="795" y2="375" stroke="#0A0A0A" stroke-width="2"/>
+                                <!-- Y Labels -->
+                                <g font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#0A0A0A" text-anchor="end">
+                                    <text x="64" y="36">0.32</text><text x="64" y="104">0.30</text>
+                                    <text x="64" y="172">0.28</text><text x="64" y="240">0.26</text>
+                                    <text x="64" y="308">0.24</text><text x="64" y="376">0.22</text>
+                                </g>
+                                <!-- X Labels -->
+                                <g font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#0A0A0A" text-anchor="middle">
+                                    <text x="95" y="405">2022</text><text x="225" y="405">2023</text>
+                                    <text x="355" y="405">2024</text><text x="485" y="405">2025</text>
+                                    <text x="615" y="405">2026</text><text x="745" y="405">2027</text>
+                                </g>
+                                <!-- Loss Curve -->
+                                <polyline class="svg-line-draw" fill="none" stroke="#C73B7A" stroke-width="4" stroke-linejoin="round"
+                                    points="250,54 295,71 375,115 415,170 460,170 505,170 535,200 560,200 600,221 625,221 650,268 675,268 695,278 708,295 715,312"/>
+                                <!-- Nodes & Labels -->
+                                <g class="svg-node-pop" font-family="Inter, Noto Sans KR, sans-serif" font-size="14" font-weight="600" fill="#0A0A0A">
+                                    <circle cx="250" cy="54" r="6" fill="#C73B7A"/><text x="262" y="58">Claude 1</text>
+                                    <circle cx="295" cy="71" r="6" fill="#C73B7A"/><text x="307" y="75">Claude 2</text>
+                                    <circle cx="375" cy="115" r="6" fill="#C73B7A"/><text x="387" y="119">Claude 3 Opus</text>
+                                    <circle cx="415" cy="170" r="6" fill="#C73B7A"/><text x="405" y="190" text-anchor="end">3.5 Sonnet</text>
+                                    <circle cx="460" cy="170" r="6" fill="#C73B7A"/><text x="470" y="156">3.6 Sonnet</text>
+                                    <circle cx="505" cy="170" r="6" fill="#C73B7A"/><text x="515" y="185">3.7 Sonnet</text>
+                                    <circle cx="535" cy="200" r="6" fill="#C73B7A"/><text x="524" y="204" text-anchor="end">Opus 4</text>
+                                    <circle cx="560" cy="200" r="6" fill="#C73B7A"/><text x="595" y="204">Sonnet 4.5</text>
+                                    <circle cx="600" cy="221" r="6" fill="#C73B7A"/><text x="590" y="242" text-anchor="end">Opus 4.5</text>
+                                    <circle cx="655" cy="242" r="6" fill="#A06A3C" opacity="0.7"/><text x="678" y="246">Opus 5</text>
+                                    <circle cx="650" cy="268" r="6" fill="#C73B7A"/><text x="638" y="272" text-anchor="end">Mythos Preview</text>
+                                    <circle cx="695" cy="278" r="6" fill="#C73B7A"/><text x="708" y="280">Fable 5.1</text>
+                                    <circle cx="708" cy="295" r="6" fill="#C73B7A"/><text x="720" y="298">Opus 5.5</text>
+                                    <circle cx="715" cy="312" r="6" fill="#EE7A2E"/><text x="726" y="317" font-weight="700">Fable 5.2</text>
+                                    <!-- Internal models -->
+                                    <circle cx="698" cy="308" r="8" fill="none" stroke="#0A0A0A" stroke-width="2.5"/><circle cx="698" cy="308" r="3.5" fill="#0A0A0A"/>
+                                    <circle cx="712" cy="332" r="8" fill="none" stroke="#0A0A0A" stroke-width="2.5"/><circle cx="712" cy="332" r="3.5" fill="#0A0A0A"/>
+                                    <circle cx="728" cy="352" r="8" fill="none" stroke="#0A0A0A" stroke-width="2.5"/><circle cx="728" cy="352" r="3.5" fill="#0A0A0A"/>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- OpenAI Panel -->
+                        <div class="chart-frame" style="padding: 20px 24px; gap: 10px;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="font-display" style="font-size: 32px; color: var(--teal);">OPENAI</span>
+                                <div class="chart-legend" style="gap: 16px;">
+                                    <span class="legend-item" style="font-size: 16px;"><span class="legend-bar fill-teal" style="width: 16px; height: 16px; border-radius: 999px;"></span>Released</span>
+                                    <span class="legend-item" style="font-size: 16px;"><span class="legend-bar" style="width: 16px; height: 16px; border-radius: 999px; border: 3px solid var(--ink);"></span>Internal</span>
+                                </div>
+                            </div>
+                            <svg viewBox="0 0 820 430" style="width: 100%; height: 100%;" aria-label="OpenAI Pretraining Loss">
+                                <!-- Grid lines -->
+                                <g stroke="rgba(10,10,10,0.12)" stroke-width="1">
+                                    <line x1="75" y1="30" x2="795" y2="30"/><line x1="75" y1="87" x2="795" y2="87"/>
+                                    <line x1="75" y1="144" x2="795" y2="144"/><line x1="75" y1="201" x2="795" y2="201"/>
+                                    <line x1="75" y1="258" x2="795" y2="258"/><line x1="75" y1="315" x2="795" y2="315"/>
+                                    <line x1="75" y1="372" x2="795" y2="372"/>
+                                </g>
+                                <!-- Axes -->
+                                <line x1="75" y1="20" x2="75" y2="375" stroke="#0A0A0A" stroke-width="2"/>
+                                <line x1="75" y1="375" x2="795" y2="375" stroke="#0A0A0A" stroke-width="2"/>
+                                <!-- Y Labels -->
+                                <g font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#0A0A0A" text-anchor="end">
+                                    <text x="64" y="36">1.00</text><text x="64" y="93">0.95</text>
+                                    <text x="64" y="150">0.90</text><text x="64" y="207">0.85</text>
+                                    <text x="64" y="264">0.80</text><text x="64" y="321">0.75</text>
+                                    <text x="64" y="378">0.70</text>
+                                </g>
+                                <!-- X Labels -->
+                                <g font-family="Barlow Condensed, sans-serif" font-size="18" font-weight="700" fill="#0A0A0A" text-anchor="middle">
+                                    <text x="95" y="405">2022</text><text x="225" y="405">2023</text>
+                                    <text x="355" y="405">2024</text><text x="485" y="405">2025</text>
+                                    <text x="615" y="405">2026</text><text x="745" y="405">2027</text>
+                                </g>
+                                <!-- Loss Curve -->
+                                <polyline class="svg-line-draw" fill="none" stroke="#2D7E73" stroke-width="4" stroke-linejoin="round"
+                                    points="135,44 250,129 335,131 395,138 495,171 520,143 565,153 605,158 635,177 655,203 685,226 705,277 725,302"/>
+                                <!-- Nodes & Labels -->
+                                <g class="svg-node-pop" font-family="Inter, Noto Sans KR, sans-serif" font-size="14" font-weight="600" fill="#0A0A0A">
+                                    <circle cx="135" cy="44" r="6" fill="#2D7E73"/><text x="147" y="48">GPT-3.5</text>
+                                    <circle cx="250" cy="129" r="6" fill="#2D7E73"/><text x="235" y="152" text-anchor="end">GPT-4</text>
+                                    <circle cx="335" cy="131" r="6" fill="#2D7E73"/><text x="335" y="116" text-anchor="middle">GPT-4 Turbo</text>
+                                    <circle cx="395" cy="138" r="6" fill="#2D7E73"/><text x="395" y="162" text-anchor="end">GPT-4o / o1</text>
+                                    <circle cx="495" cy="171" r="6" fill="#2D7E73"/><text x="495" y="194" text-anchor="middle">GPT-4.5</text>
+                                    <circle cx="520" cy="143" r="6" fill="#2D7E73"/><text x="520" y="128" text-anchor="middle">GPT-4.1 / o3</text>
+                                    <circle cx="565" cy="153" r="6" fill="#2D7E73"/><text x="580" y="144">GPT-5 / 5.1</text>
+                                    <circle cx="605" cy="158" r="6" fill="#2D7E73"/><text x="618" y="160">GPT-5.2</text>
+                                    <circle cx="635" cy="177" r="6" fill="#2D7E73"/><text x="648" y="180">GPT-5.3-Codex / 5.4</text>
+                                    <circle cx="655" cy="203" r="6" fill="#2D7E73"/><text x="642" y="207" text-anchor="end">GPT-5.5</text>
+                                    <circle cx="685" cy="226" r="6" fill="#2D7E73"/><text x="672" y="230" text-anchor="end">GPT-5.6 Sol</text>
+                                    <circle cx="705" cy="277" r="6" fill="#2D7E73"/><text x="692" y="281" text-anchor="end">GPT-6 Astra</text>
+                                    <circle cx="725" cy="302" r="6" fill="#EE7A2E"/><text x="712" y="307" text-anchor="end" font-weight="700">GPT-6.2 Astra</text>
+                                    <!-- Internal model -->
+                                    <circle cx="725" cy="336" r="8" fill="none" stroke="#0A0A0A" stroke-width="2.5"/><circle cx="725" cy="336" r="3.5" fill="#0A0A0A"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d3">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>Log Scale(Logarithmic Scale)</strong>: 지수적 손실 감소를 선형으로 비교하는 로그 척도</span>
+                        <span class="glossary-item"><strong>o1 / o3(OpenAI Reasoning Series)</strong>: 오픈AI의 추론 특화 모델 시리즈</span>
+                        <span class="glossary-item"><strong>Note</strong>: 양사의 데이터셋과 단위가 달라 Y축 높이 직접 비교는 불가</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · PRETRAINING LOSS</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 08: GEMINI 4 PERIODIC TABLE LINEUP
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Gemini 4 Lineup">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>GEMINI 4 PERIODIC TABLE</span>
+                        <span>RUMORS &amp; LEAKS</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">GEMINI 4 주기율표 라인업: 맥스부터 초저가까지</h2>
+                        <p class="page-subhead">신뢰할 만한 유출 및 Arena 테스트 관측 기반(미공식 루머 포함) 차기 모델 로드맵</p>
+                    </div>
+
+                    <div class="grid-4">
+                        <div class="color-card fill-magenta reveal reveal-d1">
+                            <span class="card-kicker">MAX TIER · RUMOR</span>
+                            <h3 class="card-h3">KRYPTON (크립톤)</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">TARGET</span>Fable 5.5 / GPT-6.5 Bel 정면 승부</li>
+                                <li><span class="tag-inline">AA V5</span>68~69점 추정(압도적 추론)</li>
+                                <li><span class="tag-inline">SPEC</span>Neon 대비 2.34배 시간·5.69배 사고 토큰, 프론트엔드·게임 탁월</li>
+                                <li><span class="tag-inline">PRICE</span>입력 $4 / 출력 $20 · 12월 말 GA(Ultra 우선)</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-mustard reveal reveal-d2">
+                            <span class="card-kicker">DUAL-TRAINED · RUMOR</span>
+                            <h3 class="card-h3">SODIUM (소듐)</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">ORIGIN</span>Neon($15)과 Helium의 핵심 요소 결합</li>
+                                <li><span class="tag-inline">METHOD</span>단일 파생이 아닌 두 모델 동시 학습</li>
+                                <li><span class="tag-inline">LINEAGE</span>Hydrogen($7.5) → Argon → Carbon($10) → Neon 계보 확장</li>
+                                <li><span class="tag-inline">TIMING</span>2026년 연내 깜짝 공개 가능성</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-teal reveal reveal-d3">
+                            <span class="card-kicker">ARENA SIGHTING</span>
+                            <h3 class="card-h3">HELIUM (헬륨)</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">CODENAME</span>gemini-4-carbon-high로 Arena 포착</li>
+                                <li><span class="tag-inline">BEHAVIOR</span>Flash급의 빠른 반응성과 준수한 출력</li>
+                                <li><span class="tag-inline">POSITION</span>Hydrogen급 성능의 더 저렴한 옵션</li>
+                                <li><span class="tag-inline">TIMING</span>테스트 순항 시 12월 첫 주 출시 유력</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-blue reveal reveal-d4">
+                            <span class="card-kicker">FLASH LITE · LEAK</span>
+                            <h3 class="card-h3">HELIX (헬릭스)</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">STAGE</span>구글 안티그래비티 플랫폼 테스트 포착</li>
+                                <li><span class="tag-inline">PRICE</span>입력 $0.30 / 출력 $2.50 / 캐시 $0.03</li>
+                                <li><span class="tag-inline">FOCUS</span>초저지연·대량 작업·모바일·경량 에이전트</li>
+                                <li><span class="tag-inline">GOAL</span>플래그십부터 초저가 인프라까지 전 가격대 장악</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>GA(General Availability)</strong>: 베타·프리뷰 이후 전체 사용자 대상 정식 출시</span>
+                        <span class="glossary-item"><strong>AA v5(Artificial Analysis v5)</strong>: 5세대 종합 AI 지능 벤치마크</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · GEMINI 4 LINEUP</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 12: GEMINI 4 GLUON, COBALT & ULTRA
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Gemini 4 Gluon Cobalt Ultra">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>GOOGLE DISCOVERY CODE</span>
+                        <span>GLUON · COBALT · ULTRA</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="action-bar action-bar--orange reveal reveal-d1" style="padding: 16px 28px;">
+                        <span class="action-bar-tag">DISCOVERY CODE LEAK</span>
+                        <span class="action-bar-sep"></span>
+                        <span class="action-bar-text" style="font-size: 30px;">제미나이 4 글루온: 오퍼스 5.5 압도 — 발견 코드 내 신규 계층 포착</span>
+                    </div>
+
+                    <div class="grid-3" style="flex: 1; min-height: 0; gap: 20px;">
+                        <div class="color-card fill-teal reveal reveal-d2" style="padding: 20px 24px; gap: 10px; justify-content: space-between;">
+                            <div>
+                                <span class="card-kicker" style="color: var(--bone); opacity: 0.9; font-size: 19px;">FLASH LITE · ARENA SIGHTING</span>
+                                <h3 class="card-h3" style="font-size: 30px; margin-top: 2px;">GLUON (글루온)</h3>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 8px;">
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">TIER</span>발견 코드에 <strong>Flash Lite</strong> 등급으로 등장</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">VS OPUS</span><strong>Opus 5.5를 압도</strong>하는 퍼포먼스 기록</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">ARENA</span>미확인 아레나 모델: 인상적 속도·창의성·Hydrogen 수준 (3D 복잡성은 Neon 미만)</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-blue reveal reveal-d3" style="padding: 20px 24px; gap: 10px; justify-content: space-between;">
+                            <div>
+                                <span class="card-kicker" style="color: var(--bone); opacity: 0.9; font-size: 19px;">PRO TIER · DISCOVERY CODE</span>
+                                <h3 class="card-h3" style="font-size: 30px; margin-top: 2px;">KRYPTON &amp; COBALT</h3>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 8px;">
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">TIER</span>크립톤(Krypton)·코발트(Cobalt)가 <strong>Pro</strong> 등급으로 나란히 등장</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">ROLE</span>기존 Flash/Pro 구조를 세분화해 추론·코딩 주력 라인업 강화</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">LINEUP</span>주기율표 네이밍 체계 기반의 다층 모델 포트폴리오 완성</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-magenta reveal reveal-d4" style="padding: 20px 24px; gap: 10px; justify-content: space-between;">
+                            <div>
+                                <span class="card-kicker" style="color: var(--bone); opacity: 0.9; font-size: 19px;">NEW TOP TIER · FABLE RIVAL</span>
+                                <h3 class="card-h3" style="font-size: 30px; margin-top: 2px; color: var(--bone);">ULTRA (울트라)</h3>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 8px; color: var(--bone);">
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">TIER</span>Pro 상위 계층으로 <strong>새로운 최상위 등급(Ultra)</strong> 신설</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">TARGET</span>앤트로픽 <strong>Fable(페이블)급</strong> 최상위 모델과 정면 경쟁 가능</li>
+                                <li style="font-size: 20px; line-height: 1.42;"><span class="tag-inline" style="font-size: 20px;">LAUNCH</span>출시 예정인 일부 신규 제미나이 모델 <strong>이르면 다음 주</strong> 공개</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Discovery Code Screenshots -->
+                    <div class="grid-2 reveal reveal-d4" style="flex: 0 0 245px; gap: 20px;">
+                        <div style="background: #0D1117; border-radius: 18px; border: 2px solid var(--ink); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 10px;">
+                            <img src="assets/gemini4-tier-gluon.jpg" alt="classifyGeminiModelTier gemini-4-gluon flash-lite" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                            <span class="pill fill-teal" style="position: absolute; top: 10px; right: 12px; font-size: 15px; padding: 4px 12px;">CODE · FLASH-LITE (GLUON)</span>
+                        </div>
+                        <div style="background: #0D1117; border-radius: 18px; border: 2px solid var(--ink); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; padding: 6px 10px;">
+                            <img src="assets/gemini4-tier-pro-ultra.jpg" alt="classifyGeminiModelTier cobalt krypton pro ultra" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                            <span class="pill fill-magenta" style="position: absolute; top: 10px; right: 12px; font-size: 15px; padding: 4px 12px;">CODE · PRO &amp; ULTRA</span>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>Flash Lite(경량 고속 티어)</strong>: 초저지연·고속 응답에 최적화된 경량 모델 등급</span>
+                        <span class="glossary-item"><strong>Top Tier(최상위 등급)</strong>: 플래그십 및 Fable급 모델과 경쟁하는 최고 성능 라인업</span>
+                        <span class="glossary-item"><strong>Arena(LMArena)</strong>: 익명 블라인드 1:1 대결 기반 AI 모델 평가 플랫폼</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · GEMINI 4 DISCOVERY</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 11: VOXELBENCH RATINGS (SVG)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="VoxelBench SVG">
+                <header class="topbar">
+                    <span>01 / FRONTIER MODELS</span>
+                    <div class="topbar-right">
+                        <span>VOXELBENCH LEADERBOARD</span>
+                        <span>TOP 10 MODELS (DEC 3)</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 62px;">VOXELBENCH RATINGS: GEMINI 5 KRYPTON 압도적 1위</h2>
+                        <p class="page-subhead" style="font-size: 25px;">3D 복셀 씬(Voxel Scene) 구축 1:1 대결 평가 — Krypton(1875)과 Opus Next(1840)의 양강 구도</p>
+                    </div>
+
+                    <div class="chart-frame reveal reveal-d2" style="padding: 20px 30px; gap: 10px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span class="font-display" style="font-size: 28px;">HEAD-TO-HEAD RATING (1200 – 2000)</span>
+                            <div class="chart-legend" style="gap: 24px;">
+                                <span class="legend-item" style="font-size: 18px;"><span class="legend-bar fill-blue"></span>GOOGLE GEMINI</span>
+                                <span class="legend-item" style="font-size: 18px;"><span class="legend-bar fill-sienna"></span>ANTHROPIC CLAUDE</span>
+                                <span class="legend-item" style="font-size: 18px;"><span class="legend-bar fill-black"></span>OPENAI GPT</span>
+                            </div>
+                        </div>
+
+                        <svg id="voxelSvg" viewBox="0 0 1720 490" style="width: 100%; height: 100%;" aria-label="VoxelBench Top 10 Ratings"></svg>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d3">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>VoxelBench(Voxel Scene Benchmark)</strong>: 3D 복셀 공간 구성 및 프론트엔드/게임 제작 능력 평가</span>
+                        <span class="glossary-item"><strong>±CI(Confidence Interval)</strong>: 1:1 대결 기반 추정 점수의 신뢰구간 오차 범위</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · VOXELBENCH</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 09: SECTION 02 DIVIDER
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Section 02">
+                <div class="divider-num text-magenta reveal reveal-d1">02</div>
+                <div class="divider-eyebrow reveal reveal-d2">SECTION 02 · ENTERPRISE &amp; HARDWARE</div>
+                <div class="divider-text-block reveal reveal-d3">
+                    <h2 class="divider-headline">온프레미스 AI 팩토리와<br>개인용 AI 하드웨어</h2>
+                    <p class="divider-sub">
+                        AWS AI Factories가 고객 데이터센터로 프런티어 모델을 들여오고,
+                        메타는 스마트폰을 벗어난 독립형 AI 에이전트 '뮤즈 참'을 출시했습니다.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 10: AWS AI FACTORIES
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="AWS AI Factories">
+                <header class="topbar">
+                    <span>02 / ENTERPRISE AI</span>
+                    <div class="topbar-right">
+                        <span>AWS AI FACTORIES</span>
+                        <span>OPENAI &amp; ANTHROPIC</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">AWS: 고객 데이터센터 속 온프레미스 프런티어 AI</h2>
+                        <p class="page-subhead">데이터 주권·보안 규제가 엄격한 금융·에너지·법률 산업을 겨냥한 AWS × OpenAI × Anthropic 3각 협력</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="color-card fill-paper reveal reveal-d2" style="border: 1.5px solid rgba(10,10,10,0.3);">
+                            <span class="card-kicker">COMMON INFRASTRUCTURE</span>
+                            <h3 class="card-h3">온프레미스 AI 팩토리</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">ROLE</span>고객은 공간·전력 제공, AWS는 Trainium·엔비디아 GPU 전용 인프라 구축·운영</li>
+                                <li><span class="tag-inline">SECURITY</span>AWS Nitro v7으로 AWS 및 모델사의 고객 데이터 접근 원천 차단</li>
+                                <li><span class="tag-inline">API</span>기존 Amazon Bedrock API 유지, 고객 보안 경계 내부에서 추론 수행(학습 미사용)</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-teal reveal reveal-d3">
+                            <span class="card-kicker">AWS × OPENAI</span>
+                            <h3 class="card-h3">사이버 보안 &amp; 공동 FDE</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">CYBER</span>Bedrock 내 GPT-6 Cyber 확대 &amp; GPT-6.2 Cyber 예정. 총 $2,500만 크레딧(고객당 $5만)</li>
+                                <li><span class="tag-inline">VULN</span>AWS Continuum + OpenAI Daybreak 통합으로 코드 취약점 탐지·수정</li>
+                                <li><span class="tag-inline">FDE</span>클라우드·AI 연구소 최초 공동 FDE 출시. JPMorgan·Amgen 등 6개월간 최고 성장세</li>
+                            </ul>
+                        </div>
+
+                        <div class="color-card fill-orange reveal reveal-d4">
+                            <span class="card-kicker">AWS × ANTHROPIC</span>
+                            <h3 class="card-h3">CLAUDE 온프레미스 &amp; 에이전트</h3>
+                            <div class="card-rule"></div>
+                            <ul class="card-list">
+                                <li><span class="tag-inline">MODELS</span>Opus·Sonnet·Haiku·Fable 온프레미스 제공. Claude Code·Cowork 자체 추론 연동</li>
+                                <li><span class="tag-inline">ADOPTION</span>튀르키예 Akbank, 브라질 Forlex, Petrobras 등 도입 검토</li>
+                                <li><span class="tag-inline">MANAGED</span>Claude Managed Agents for Bedrock 프리뷰(AWS 내 데이터 유지·IAM 통제)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>FDE(Forward Deployed Engineering)</strong>: 전방 배치 엔지니어링 지원 (FDE는 말 그대로 전방(Forward), 즉 고객사의 현장에 배치(Deploy))</span>
+                        <span class="glossary-item"><strong>IAM(Identity and Access Management)</strong>: 클라우드 리소스 접근 권한 통제</span>
+                        <span class="glossary-item"><strong>GPU(Graphics Processing Unit)</strong>: AI 병렬 연산 가속 프로세서</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · AWS AI FACTORIES</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 11: META MUSE CHARM
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Meta Muse Charm">
+                <header class="topbar">
+                    <span>02 / AI HARDWARE</span>
+                    <div class="topbar-right">
+                        <span>META MUSE CHARM</span>
+                        <span>DOMESTIC LAUNCH</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="action-bar action-bar--orange reveal reveal-d1">
+                        <span class="action-bar-tag">STANDALONE AGENT</span>
+                        <span class="action-bar-sep"></span>
+                        <span class="action-bar-text">메타, 개인 AI 에이전트 전용 첫 하드웨어 '뮤즈 참(Muse Charm)' 출시</span>
+                    </div>
+
+                    <div class="grid-3" style="grid-template-columns: 0.78fr 0.78fr 1.14fr; flex: 1; min-height: 0;">
+                        <div class="tablet fill-magenta reveal reveal-d2" style="padding: 24px 26px;">
+                            <div class="tablet-num" style="font-size: 118px;"><span style="font-size: 66px; vertical-align: top;">$</span>299</div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title" style="font-size: 28px;">스마트폰 없는 독립형 AI 기기</h3>
+                                <p class="tablet-body" style="font-size: 21px; line-height: 1.46;">
+                                    12/3부터 메타 랩 오프라인 판매 개시(미국 만 18세 이상, 초도 물량 한정). 별도 앱·알림 없이 버튼만으로 음성·이미지 작업 지시.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="reveal reveal-d2" style="border-radius: 26px; overflow: hidden; border: 2px solid var(--ink); background: #FFFFFF; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 14px; position: relative;">
+                            <img src="assets/muse-charm.jpg" alt="Meta Muse Charm 기기 이미지" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                            <span class="pill fill-black" style="position: absolute; top: 14px; left: 14px; color: var(--bone); font-size: 16px; padding: 5px 12px;">MUSE CHARM</span>
+                        </div>
+
+                        <div class="color-card fill-paper reveal reveal-d3" style="border: 1.5px solid rgba(10,10,10,0.3); padding: 24px 26px; gap: 12px; justify-content: space-between;">
+                            <div>
+                                <span class="card-kicker">HARDWARE &amp; AGENT SPECS</span>
+                                <h3 class="card-h3" style="margin-top: 4px; font-size: 28px;">올데이 커넥티드 에이전트 설계</h3>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 10px;">
+                                <li style="font-size: 21px;"><span class="tag-inline">DISPLAY</span>2인치 OLED 디스플레이 + 지문인식 센서 탑재</li>
+                                <li style="font-size: 21px;"><span class="tag-inline">CAMERA</span>전면 500만 화소 · 후면 900만 화소 듀얼 카메라</li>
+                                <li style="font-size: 21px;"><span class="tag-inline">CONNECT</span>5G · Wi-Fi · 블루투스 + 버라이즌 5G 12개월 무료</li>
+                                <li style="font-size: 21px;"><span class="tag-inline">BATTERY / UX</span>최대 24시간 사용 · 조작 반응 의상/애니메이션 · 예약/장보기</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Consumer Reactions (3 Cards) -->
+                    <div class="grid-3 reveal reveal-d4" style="flex: 0 0 auto; gap: 18px;">
+                        <div class="color-card fill-teal" style="padding: 16px 22px; gap: 6px;">
+                            <span class="card-kicker" style="color: var(--bone); opacity: 0.9;">반응 01 · 탈스마트폰 집중감</span>
+                            <p class="font-body" style="font-size: 20px; color: var(--bone); line-height: 1.42;">
+                                "SNS 알림 공해 없이 물리 버튼 하나로 예약·장보기만 처리해 디지털 피로도가 확 줄었다"는 호평.
+                            </p>
+                        </div>
+                        <div class="color-card fill-mustard" style="padding: 16px 22px; gap: 6px;">
+                            <span class="card-kicker">반응 02 · 가성비 &amp; 페르소나</span>
+                            <p class="font-body" style="font-size: 20px; line-height: 1.42;">
+                                "버라이즌 5G 12개월 무료 포함 $299 가격은 합리적이며, 인터랙티브 아바타 반응이 직관적"이라는 평가.
+                            </p>
+                        </div>
+                        <div class="color-card fill-sienna" style="padding: 16px 22px; gap: 6px;">
+                            <span class="card-kicker">반응 03 · 1년 후 유지비 우려</span>
+                            <p class="font-body" style="font-size: 20px; line-height: 1.42;">
+                                "12개월 무료 이후 유료 통신비 전환 부담과 초도 한정 물량·만 18세 이상 구매 제한이 아쉽다"는 의견.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>OLED(Organic Light-Emitting Diode)</strong>: 자체 발광 유기발광다이오드 디스플레이</span>
+                        <span class="glossary-item"><strong>5G(5th Generation)</strong>: 5세대 초고속 이동통신</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · META MUSE CHARM</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 12: SECTION 03 DIVIDER
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Section 03">
+                <div class="divider-num text-teal reveal reveal-d1">03</div>
+                <div class="divider-eyebrow reveal reveal-d2">SECTION 03 · PRIVACY &amp; CRYPTOGRAPHY</div>
+                <div class="divider-text-block reveal reveal-d3">
+                    <h2 class="divider-headline">복호화 없는 AI 추론과<br>양자내성암호(PQC) 전환</h2>
+                    <p class="divider-sub">
+                        제공업체조차 프롬프트를 볼 수 없는 완전동형암호 LLM 'Bel-0'의 등장과
+                        빅테크 8개사의 Post-Quantum / Post-AI 암호 표준 전환 공동성명.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 16: ORION CONSTELLATION & BETELGEUSE (SVG)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Orion Betelgeuse SVG">
+                <header class="topbar">
+                    <span>03 / ASTRONOMY &amp; NAMING CONTEXT</span>
+                    <div class="topbar-right">
+                        <span>ORION CONSTELLATION</span>
+                        <span>ALPHA ORIONIS · BETELGEUSE</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 18px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 64px;">오리온자리의 왼쪽 어깨: 베텔게우스 (BETELGEUSE)</h2>
+                        <p class="page-subhead" style="font-size: 26px;">오리온자리(Orion)를 대표하는 적색 초거성 베텔게우스의 위치와 천문학적 특징</p>
+                    </div>
+
+                    <div class="grid-2" style="grid-template-columns: 1.05fr 0.95fr; flex: 1; min-height: 0;">
+                        <!-- Orion SVG Map -->
+                        <div class="reveal reveal-d2" style="background: var(--black); border-radius: 26px; padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="font-chrome text-bone" style="font-size: 22px; opacity: 0.8;">CONSTELLATION MAP · ORION (SVG)</span>
+                                <span class="pill" style="background: var(--orange); color: var(--ink); font-size: 18px; padding: 5px 14px;">α ORI · BETELGEUSE</span>
+                            </div>
+
+                            <svg viewBox="0 0 760 540" style="width: 100%; height: 100%;" aria-label="Orion Constellation SVG">
+                                <!-- Background subtle starfield -->
+                                <g fill="#E2DCC9" opacity="0.28">
+                                    <circle cx="80" cy="70" r="1.8"/><circle cx="150" cy="140" r="1.4"/><circle cx="660" cy="95" r="2"/>
+                                    <circle cx="690" cy="240" r="1.5"/><circle cx="110" cy="390" r="1.7"/><circle cx="630" cy="440" r="1.8"/>
+                                    <circle cx="210" cy="480" r="1.3"/><circle cx="520" cy="60" r="1.6"/><circle cx="380" cy="40" r="1.4"/>
+                                    <circle cx="710" cy="370" r="1.5"/><circle cx="60" cy="250" r="1.5"/>
+                                </g>
+
+                                <!-- Constellation Lines (Animated) -->
+                                <g class="svg-line-draw" fill="none" stroke="rgba(226, 220, 201, 0.52)" stroke-width="2.5" stroke-linejoin="round">
+                                    <!-- Shoulders & Head -->
+                                    <polyline points="265,155 375,85 495,180 265,155"/>
+                                    <!-- Club / Left Arm up from Betelgeuse -->
+                                    <polyline points="265,155 215,90 190,45"/>
+                                    <!-- Shield / Bow from Bellatrix -->
+                                    <polyline points="495,180 585,155 600,115"/>
+                                    <polyline points="585,155 595,215 575,260"/>
+                                    <!-- Torso to Belt -->
+                                    <line x1="265" y1="155" x2="345" y2="295"/>
+                                    <line x1="495" y1="180" x2="430" y2="275"/>
+                                    <!-- Orion's Belt (Three Stars) -->
+                                    <polyline points="345,295 388,285 430,275"/>
+                                    <!-- Belt to Legs (Saiph & Rigel) -->
+                                    <line x1="345" y1="295" x2="295" y2="455"/>
+                                    <line x1="430" y1="275" x2="505" y2="435"/>
+                                    <!-- Sword (M42) -->
+                                    <line x1="388" y1="285" x2="395" y2="365" stroke-dasharray="4 4"/>
+                                </g>
+
+                                <!-- Betelgeuse Highlight Reticle -->
+                                <g class="svg-node-pop">
+                                    <circle cx="265" cy="155" r="36" fill="rgba(238, 122, 46, 0.18)" stroke="#EE7A2E" stroke-width="2.5" stroke-dasharray="6 4"/>
+                                    <circle cx="265" cy="155" r="20" fill="rgba(238, 122, 46, 0.35)"/>
+                                    <circle cx="265" cy="155" r="11" fill="#EE7A2E"/>
+                                    <text x="218" y="150" text-anchor="end" font-family="Barlow Condensed, sans-serif" font-size="26" font-weight="800" fill="#EE7A2E">BETELGEUSE (α Ori)</text>
+                                    <text x="218" y="176" text-anchor="end" font-family="Inter, Noto Sans KR, sans-serif" font-size="16" fill="#E2DCC9">오리온자리 왼쪽 어깨 · 적색 초거성</text>
+                                </g>
+
+                                <!-- Other Major Stars -->
+                                <g class="svg-node-pop" font-family="Barlow Condensed, sans-serif" font-size="20" font-weight="700" fill="#E2DCC9">
+                                    <!-- Meissa (Head) -->
+                                    <circle cx="375" cy="85" r="5" fill="#E2DCC9"/>
+                                    <text x="375" y="68" text-anchor="middle">MEISSA (λ)</text>
+                                    <!-- Bellatrix (Right Shoulder) -->
+                                    <circle cx="495" cy="180" r="7" fill="#9BB8FF"/>
+                                    <text x="510" y="176">BELLATRIX (γ)</text>
+                                    <!-- Belt: Alnitak, Alnilam, Mintaka -->
+                                    <circle cx="345" cy="295" r="6" fill="#9BB8FF"/>
+                                    <text x="330" y="300" text-anchor="end" font-size="17">ALNITAK</text>
+                                    <circle cx="388" cy="285" r="6" fill="#9BB8FF"/>
+                                    <text x="388" y="268" text-anchor="middle" font-size="17">ALNILAM</text>
+                                    <circle cx="430" cy="275" r="6" fill="#9BB8FF"/>
+                                    <text x="444" y="278" font-size="17">MINTAKA</text>
+                                    <!-- Orion Nebula M42 -->
+                                    <circle cx="395" cy="360" r="8" fill="#C73B7A" opacity="0.85"/>
+                                    <text x="412" y="366" font-size="17" fill="#C73B7A">M42 NEBULA</text>
+                                    <!-- Saiph (Left Foot) -->
+                                    <circle cx="295" cy="455" r="6.5" fill="#9BB8FF"/>
+                                    <text x="295" y="485" text-anchor="middle">SAIPH (κ)</text>
+                                    <!-- Rigel (Right Foot) -->
+                                    <circle cx="505" cy="435" r="9.5" fill="#70A8FF"/>
+                                    <text x="505" y="468" text-anchor="middle" fill="#70A8FF">RIGEL (β) · 청색 초거성</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <!-- Betelgeuse Explanation -->
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div class="tablet fill-orange reveal reveal-d3" style="flex: 0.9; padding: 26px 30px;">
+                                <div class="tablet-num" style="font-size: 132px;">640<span class="tablet-num-suffix">LY</span></div>
+                                <div class="tablet-bottom">
+                                    <h3 class="tablet-title" style="font-size: 32px;">거인의 어깨를 밝히는 적색 초거성</h3>
+                                    <p class="tablet-body" style="font-size: 23px;">
+                                        지구에서 약 550~650광년 거리에 위치한 오리온자리 알파별(α Orionis). 반지름이 태양의 약 700~1,000배에 달하는 초대형 항성입니다.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div class="color-card fill-paper reveal reveal-d4" style="flex: 1.1; border: 1.5px solid rgba(10,10,10,0.3); padding: 24px 28px; gap: 12px;">
+                                <span class="card-kicker">ETYMOLOGY &amp; ASTROPHYSICS</span>
+                                <h3 class="card-h3" style="font-size: 28px;">어원 · 천문학적 특징 · 네이밍 상징</h3>
+                                <div class="card-rule"></div>
+                                <ul class="card-list" style="gap: 10px;">
+                                    <li style="font-size: 22px;"><span class="tag-inline">어원</span>아랍어 <em>Yad al-Jauzā</em>("거인의 손/어깨")에서 유래한 명칭</li>
+                                    <li style="font-size: 22px;"><span class="tag-inline">특징</span>밝기가 주기적으로 변하는 반규칙 변광성이며, 수명 말기 초신성(Supernova) 폭발 후보 천체</li>
+                                    <li style="font-size: 22px;"><span class="tag-inline">비교</span>오른발의 청색 초거성 <strong>리겔(Rigel)</strong>과 붉은빛·푸른빛의 강렬한 색 대비</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>α Ori(Alpha Orionis)</strong>: 오리온자리에서 가장 대표적으로 지칭되는 알파별(베텔게우스)</span>
+                        <span class="glossary-item"><strong>LY(Light-Year)</strong>: 빛이 1년 동안 진공에서 이동하는 거리 단위(광년)</span>
+                        <span class="glossary-item"><strong>M42(Messier 42)</strong>: 오리온자리 허리띠 아래 위치한 오리온 대성운</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · ORION &amp; BETELGEUSE</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 17: BELFORT LABS BEL-0 (PROCESS FLOW)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Belfort Bel-0 FHE">
+                <header class="topbar">
+                    <span>03 / PRIVACY AI</span>
+                    <div class="topbar-right">
+                        <span>BELFORT LABS BEL-0</span>
+                        <span>FULLY HOMOMORPHIC ENCRYPTION</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline">BEL-0: 제공업체도 읽을 수 없는 종단간 암호화 LLM</h2>
+                        <p class="page-subhead">완전동형암호(FHE) 기술로 데이터를 복호화하지 않은 상태에서 직접 AI 추론 연산을 수행</p>
+                    </div>
+
+                    <div class="process-row reveal reveal-d2">
+                        <div class="process-node fill-sienna">
+                            <div class="process-ordinal">01</div>
+                            <h3 class="process-h3">클라이언트 암호화</h3>
+                            <p class="process-body">
+                                사용자의 민감한 질문·기밀 문서를 로컬에서 FHE 암호문으로 변환해 전송. 서버는 원문 접근 불가.
+                            </p>
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-node fill-teal">
+                            <div class="process-ordinal">02</div>
+                            <h3 class="process-h3">암호화 상태 추론</h3>
+                            <p class="process-body">
+                                Llama 3.1 8B 기반 Bel-0이 복호화 없이 암호문 그대로 신경망 연산 수행. NVIDIA B200에서 초당 1.7토큰 생성.
+                            </p>
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-node fill-mustard">
+                            <div class="process-ordinal">03</div>
+                            <h3 class="process-h3">사용자 단독 복호화</h3>
+                            <p class="process-body">
+                                암호화된 답변을 수신한 사용자만 개인키로 복호화해 결과 확인. AI 공급자도 내용 열람 불가능.
+                            </p>
+                        </div>
+                        <div class="process-arrow">→</div>
+                        <div class="process-node fill-magenta">
+                            <div class="process-ordinal">04</div>
+                            <h3 class="process-h3">20배 가속 Bel-1</h3>
+                            <p class="process-body">
+                                내년 20배 빠른 후속 모델 Bel-1 출시 계획. 기밀 유출 우려가 큰 의료·금융·법률 분야 도입 가속 기대.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="timeline-bar reveal reveal-d3">
+                        <span class="timeline-marker">BASE: LLAMA 3.1 8B</span>
+                        <span class="timeline-marker">HW: NVIDIA B200</span>
+                        <span class="timeline-marker">SPEED: 1.7 TOK/S → 20× (BEL-1)</span>
+                        <span class="timeline-marker">TARGET: 의료 · 금융 · 법률</span>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>FHE(Fully Homomorphic Encryption)</strong>: 복호화 없이 암호문 상태로 연산하는 완전동형암호</span>
+                        <span class="glossary-item"><strong>LLM(Large Language Model)</strong>: 대규모 언어 모델</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · BELFORT LABS</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 18: POST-QUANTUM CRYPTOGRAPHY (QUOTE LEFT + STATEMENT VISUAL RIGHT)
+                 =========================================== -->
+            <section class="slide slide--black" data-label="PQC Joint Statement">
+                <header class="topbar">
+                    <span>03 / POST-QUANTUM SECURITY</span>
+                    <div class="topbar-right">
+                        <span>8 TECH GIANTS</span>
+                        <span>NIST PQC STANDARD</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="grid-2" style="grid-template-columns: 1.04fr 0.96fr; flex: 1; min-height: 0; gap: 24px;">
+                        <!-- Left: Existing Quote Panel + Summary Cards -->
+                        <div style="display: flex; flex-direction: column; gap: 18px; min-height: 0;">
+                            <div class="quote-panel reveal reveal-d1" style="padding: 34px 40px; gap: 24px; flex: 1;">
+                                <div class="quote-mark" style="font-size: 160px; margin-top: 4px;">“</div>
+                                <div class="quote-body-wrap" style="gap: 14px;">
+                                    <p class="quote-text" style="font-size: 32px; line-height: 1.38;">
+                                        기존 암호화 시스템을 양자내성(Post-Quantum) 표준으로 전환하는 것은 매우 중대하며 시급한 사안이다. 이를 ‘Post-AI’ 표준이라 부르는 것이 더 적절할 수도 있으며, 절대 무시하거나 과소평가해서는 안 된다.
+                                    </p>
+                                    <div class="quote-attribution" style="font-size: 21px; padding-top: 12px;">
+                                        매튜 프린스 (CLOUDFLARE CEO) · PQC 공동성명 브리핑
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="color-card fill-bone reveal reveal-d2" style="padding: 18px 24px; gap: 6px; flex: 0 0 auto;">
+                                <span class="card-kicker">POLICY &amp; EXECUTION</span>
+                                <p class="font-body" style="font-size: 21px; line-height: 1.45;">
+                                    미 정부·NSA 전환 권고 및 NIST 표준 신속 도입 지지 — 인터넷 전반의 기업·정부 암호 체계 전환 지원 중.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Visualized Joint Statement Document (SVG / Poster) -->
+                        <div class="color-card fill-paper reveal reveal-d3" style="padding: 26px 28px; gap: 14px; border: 2px solid var(--bone); justify-content: space-between;">
+                            <div style="background: var(--black); color: var(--bone); border-radius: 14px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div class="font-chrome" style="font-size: 16px; color: var(--orange); letter-spacing: 0.12em;">OFFICIAL INDUSTRY DECLARATION · DEC 2026</div>
+                                    <div class="font-display" style="font-size: 26px; line-height: 1.15; margin-top: 4px;">JOINT STATEMENT ON POST-QUANTUM CRYPTOGRAPHY</div>
+                                </div>
+                                <div style="width: 48px; height: 48px; border-radius: 999px; background: var(--teal); color: var(--bone); display: flex; align-items: center; justify-content: center; font-family: 'Stardos Stencil', serif; font-size: 22px; font-weight: 700; flex-shrink: 0;">8</div>
+                            </div>
+
+                            <!-- 8 Signatories Grid -->
+                            <div>
+                                <div class="font-chrome" style="font-size: 17px; opacity: 0.72; margin-bottom: 8px;">SIGNATORIES · 8 GLOBAL TECH LEADERS</div>
+                                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;">
+                                    <span class="pill fill-black" style="text-align: center; font-size: 17px; padding: 8px 6px;">AMAZON</span>
+                                    <span class="pill fill-sienna" style="text-align: center; font-size: 17px; padding: 8px 6px;">ANTHROPIC</span>
+                                    <span class="pill fill-black" style="text-align: center; font-size: 17px; padding: 8px 6px;">APPLE</span>
+                                    <span class="pill fill-orange" style="text-align: center; font-size: 17px; padding: 8px 6px;">CLOUDFLARE</span>
+                                    <span class="pill fill-blue" style="text-align: center; font-size: 17px; padding: 8px 6px;">GOOGLE</span>
+                                    <span class="pill fill-teal" style="text-align: center; font-size: 17px; padding: 8px 6px;">MICROSOFT</span>
+                                    <span class="pill fill-black" style="text-align: center; font-size: 17px; padding: 8px 6px;">OPENAI</span>
+                                    <span class="pill fill-magenta" style="color: var(--bone); text-align: center; font-size: 17px; padding: 8px 6px;">ORACLE</span>
+                                </div>
+                            </div>
+
+                            <!-- 3 Core Pillars of the Statement -->
+                            <div style="display: flex; flex-direction: column; gap: 10px;">
+                                <div style="border-left: 5px solid var(--teal); padding-left: 14px;">
+                                    <div class="font-chrome" style="font-size: 18px; color: var(--teal);">01 · 미 정부 PQC 전환 지침 지지</div>
+                                    <p class="font-body" style="font-size: 19.5px; line-height: 1.4;">NIST 양자내성암호(PQC) 표준으로의 신속한 전환을 공식 지지하고 NSA 권고 이행</p>
+                                </div>
+                                <div style="border-left: 5px solid var(--orange); padding-left: 14px;">
+                                    <div class="font-chrome" style="font-size: 18px; color: var(--sienna);">02 · 전 산업 암호 체계 마이그레이션</div>
+                                    <p class="font-body" style="font-size: 19.5px; line-height: 1.4;">인터넷 인프라 전반에 걸쳐 기업 및 정부 기관의 안전한 암호 전환 기술 지원</p>
+                                </div>
+                                <div style="border-left: 5px solid var(--magenta); padding-left: 14px;">
+                                    <div class="font-chrome" style="font-size: 18px; color: var(--magenta);">03 · ‘POST-AI’ 시대의 선제적 방어</div>
+                                    <p class="font-body" style="font-size: 19.5px; line-height: 1.4;">“무시·과소평가 불가” 경고 — 향후 해독 위협(Harvest Now, Decrypt Later) 선제 차단</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>PQC(Post-Quantum Cryptography)</strong>: 양자컴퓨터의 해독 위협에 내성을 가진 차세대 암호</span>
+                        <span class="glossary-item"><strong>NIST(National Institute of Standards and Technology)</strong>: 미국 국립표준기술연구소</span>
+                        <span class="glossary-item"><strong>NSA(National Security Agency)</strong>: 미국 국가안보국</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · PQC STATEMENT</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 15: SECTION 04 DIVIDER
+                 =========================================== -->
+            <section class="slide slide--black" data-label="Section 04">
+                <div class="divider-num text-mustard reveal reveal-d1">04</div>
+                <div class="divider-eyebrow reveal reveal-d2">SECTION 04 · SCIENCE &amp; ECOSYSTEM</div>
+                <div class="divider-text-block reveal reveal-d3">
+                    <h2 class="divider-headline">생물학 가상 실험실과<br>미디어 AI 파트너십</h2>
+                    <p class="divider-sub">
+                        실험 전 인간 세포 반응을 예측하는 딥마인드 CellGemma의 암세포 사멸 성과와
+                        애플 Siri의 20여 개 글로벌 뉴스 매체 원문 링크 계약.
+                    </p>
+                </div>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 16: CELLGEMMA & MEDGEMMA 2
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="CellGemma">
+                <header class="topbar">
+                    <span>04 / AI FOR SCIENCE</span>
+                    <div class="topbar-right">
+                        <span>GOOGLE DEEPMIND</span>
+                        <span>CELLGEMMA &amp; MEDGEMMA 2</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="action-bar action-bar--teal reveal reveal-d1">
+                        <span class="action-bar-tag">GEMMA 4 OPEN SCIENCE</span>
+                        <span class="action-bar-sep"></span>
+                        <span class="action-bar-text">Google DeepMind · Health: 세포 시뮬레이션 CellGemma &amp; 의료 에이전트 MedGemma 2</span>
+                    </div>
+
+                    <div class="grid-2" style="gap: 24px; flex: 1; min-height: 0;">
+                        <!-- Left: CellGemma -->
+                        <div class="color-card fill-teal reveal reveal-d2" style="padding: 26px 32px; gap: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                                <div>
+                                    <span class="card-kicker" style="color: var(--bone); opacity: 0.9;">CELL BIOLOGY · APACHE 2.0</span>
+                                    <h3 class="card-h3" style="font-size: 38px; margin-top: 4px;">CELLGEMMA</h3>
+                                </div>
+                                <div class="font-stencil-en" style="font-size: 54px; line-height: 0.9; color: var(--mustard);">5.64억+</div>
+                            </div>
+                            <p class="font-body" style="font-size: 21px; line-height: 1.48; color: var(--bone); opacity: 0.95; background: rgba(10, 10, 10, 0.18); padding: 14px 18px; border-radius: 14px;">
+                                인간 세포의 약물 반응을 예측하는 대규모 가상 스크리닝 모델로, 실험실 진입 전 새로운 암 치료법 발견을 가속화합니다. 학술 파트너와 살아있는 암세포에서 예측을 검증해 기존 내성 종양 세포를 CAR-T 요법에 민감하게 만드는 후보 약물을 식별했습니다.
+                            </p>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 12px; margin-top: auto;">
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">SCALE</span>Gemma 4 E4B 기반 5.64억+ 세포 상태 학습(저분자·사이토카인·CRISPR·환자 데이터). 기존 27B 대비 1/6 크기로 단일 GPU 구동</li>
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">BENCHMARK</span>통계 평균 대비 +50% 생물학적 신호 포착, 유전자 활성 변화 예측 32개 벤치마크 전수 1위</li>
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">BREAKTHROUGH</span>2만 유전자·1.5만 약물 100만+ 가상 시뮬레이션으로 GPNMB 발현 증가 약물 발굴 → 갑상선암 세포 사멸 입증</li>
+                            </ul>
+                        </div>
+
+                        <!-- Right: MedGemma 2 -->
+                        <div class="color-card fill-blue reveal reveal-d3" style="padding: 26px 32px; gap: 14px;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                                <div>
+                                    <span class="card-kicker" style="color: var(--bone); opacity: 0.9;">MEDICAL WORKFLOW · AGENTIC AI</span>
+                                    <h3 class="card-h3" style="font-size: 38px; margin-top: 4px;">MEDGEMMA 2</h3>
+                                </div>
+                                <div class="font-stencil-en" style="font-size: 50px; line-height: 0.9; color: var(--mustard);">26B / 4B</div>
+                            </div>
+                            <p class="font-body" style="font-size: 21px; line-height: 1.48; color: var(--bone); opacity: 0.95; background: rgba(10, 10, 10, 0.18); padding: 14px 18px; border-radius: 14px;">
+                                Gemma 4 기반의 가장 진보된 헬스케어용 오픈 모델로, 단순 Q&amp;A를 넘어 실제 임상 현장 애플리케이션 구축을 지원합니다. 임상 전문가가 승인된 의료 기록을 조회하고, 임상 점수를 평가하며, 임상 지침에 근거해 의학 질문에 답하도록 돕습니다.
+                            </p>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 12px; margin-top: auto;">
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">VARIANTS</span>병원 온프레미스용 26B MoE(활성 4B)와 모바일·오프라인 구동용 4B(E4B, 128K 컨텍스트) 동시 제공</li>
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">TOOL USE</span>HL7 FHIR·SQL 조회, Python 임상 계산, EHR·진료지침 근거 인용(Grounding) 기반 에이전트 추론</li>
+                                <li style="font-size: 22px; line-height: 1.48;"><span class="tag-inline" style="font-size: 21px;">MULTIMODAL</span>흉부 X-ray·피부·안저·병리에 더해 ECG·유방조영·초음파·의료 음성 받아쓰기까지 지원</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>CAR-T(Chimeric Antigen Receptor T-cell)</strong>: 암세포 표적 면역 세포 치료제</span>
+                        <span class="glossary-item"><strong>CRISPR(유전자 가위)</strong>: 표적 유전자 교란 기술</span>
+                        <span class="glossary-item"><strong>EHR(Electronic Health Record)</strong>: 전자의무기록</span>
+                        <span class="glossary-item"><strong>FHIR(Fast Healthcare Interoperability Resources)</strong>: 의료 데이터 표준 규격</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · CELLGEMMA</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 21: ECOSYSTEM, SIRI, MUSE DEVICE & GEMINI 4 LIVE
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Ecosystem & Edge Updates">
+                <header class="topbar">
+                    <span>04 / ECOSYSTEM &amp; VOICE AI</span>
+                    <div class="topbar-right">
+                        <span>APPLE · META · GOOGLE</span>
+                        <span>PLATFORM UPDATES</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 64px;">미디어·하드웨어·실시간 음성 AI 생태계 확장</h2>
+                        <p class="page-subhead" style="font-size: 26px;">Apple Siri 뉴스 제휴, Meta 스마트폰형 신규 디바이스 검토, Google Gemini 4 Live 실시간 번역</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="tablet fill-blue reveal reveal-d2">
+                            <div class="tablet-num">20<span class="tablet-num-suffix">+</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">Apple Siri × 뉴스 매체 계약</h3>
+                                <p class="tablet-body">
+                                    12월 1일 AP, CNN, The Washington Post 등 20곳 이상의 주요 뉴스 매체와 계약 체결.
+                                    매체의 보도를 Siri AI 답변에 활용하고 각 기사로 돌아가는 원문 링크를 제공.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-magenta reveal reveal-d3">
+                            <div class="tablet-num" style="font-size: 120px; line-height: 1;">MUSE<span class="tablet-num-suffix">HW</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">메타, 스마트폰형 디바이스 검토</h3>
+                                <p class="tablet-body">
+                                    메타가 개인 AI 에이전트 'Muse'를 중심으로 하드웨어 생태계를 확대하기 위해, Muse Charm에 이어 스마트폰과 유사한 형태의 신규 디바이스 개발을 검토 중이라는 보도.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-teal reveal reveal-d4">
+                            <div class="tablet-num">0.39<span class="tablet-num-suffix">S</span></div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">Gemini 4 Live · Live Translate</h3>
+                                <p class="tablet-body">
+                                    첫 음성 응답 0.39초의 초저지연 반응 속도와 70개 이상 언어 실시간 번역(Live Translate) 동시 지원. 실시간 다국어 대화형 AI 상용화 가속.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>AP(Associated Press)</strong>: 미국 대표 글로벌 뉴스 통신사</span>
+                        <span class="glossary-item"><strong>Live Translate(실시간 음성 번역)</strong>: 70개+ 언어 초저지연 동시 통역 기능</span>
+                        <span class="glossary-item"><strong>AI(Artificial Intelligence)</strong>: 인공지능</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · ECOSYSTEM UPDATES</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 24: AI DESIGN TASTE (JUICE-1 & GESTALT)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Juice-1 & Gestalt">
+                <header class="topbar">
+                    <span>04 / DESIGN TASTE AI</span>
+                    <div class="topbar-right">
+                        <span>GESTALT.STREAM</span>
+                        <span>TRYJUICE.AI · SLOP-OFF</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="action-bar reveal reveal-d1">
+                        <span class="action-bar-tag">ANTI-SLOP DESIGN AI</span>
+                        <span class="action-bar-sep"></span>
+                        <span class="action-bar-text">'AI 슬롭(Slop)'을 넘어 인간 디자이너의 안목(Taste)을 구현하는 디자인 특화 모델</span>
+                    </div>
+
+                    <div class="grid-3" style="grid-template-columns: 1fr 0.88fr 1fr; gap: 22px; flex: 1; min-height: 0;">
+                        <!-- Left: Gestalt -->
+                        <div class="color-card fill-teal reveal reveal-d2" style="padding: 24px 26px; justify-content: space-between;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                                <div>
+                                    <span class="card-kicker" style="color: var(--bone); opacity: 0.9; font-size: 19px;">THE CREATIVITY CO. · GESTALT.STREAM</span>
+                                    <h3 class="card-h3" style="font-size: 34px; margin-top: 4px;">GESTALT</h3>
+                                </div>
+                                <div class="font-stencil-en" style="font-size: 46px; line-height: 0.9; color: var(--mustard);">1,928<span style="font-size: 22px; vertical-align: top; margin-left: 2px;">ELO</span></div>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 12px;">
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">WORKFLOW</span>구상·안목·시각적 탐색은 Gestalt가 담당하고, 구현은 코딩 모델 팀에 지시하는 분업</li>
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">BENCHMARK</span>Contra Labs <strong>'Frontier Design'</strong> 블라인드 평가에서 인간 디자이너 제치고 <strong>1위</strong></li>
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">LAUNCH</span>실시간 댓글 UI·포스터 라이브 시연 화제. <strong>gestalt.stream</strong> 접근 신청 진행</li>
+                            </ul>
+                        </div>
+
+                        <!-- Center: Comparison GIF -->
+                        <div class="reveal reveal-d3" style="background: #0A0A0A; border-radius: 26px; border: 2px solid var(--ink); overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; padding: 12px;">
+                            <img src="assets/gestalt-vs-juice1.gif" alt="Gestalt vs Juice-1 비교 데모 영상 GIF" style="width: 100%; height: 100%; object-fit: contain; display: block; border-radius: 14px;">
+                            <span class="pill fill-mustard" style="position: absolute; top: 14px; left: 14px; font-size: 15px; padding: 4px 12px;">DEMO · @K_GRAJEDA</span>
+                        </div>
+
+                        <!-- Right: Juice-1 -->
+                        <div class="color-card fill-orange reveal reveal-d4" style="padding: 24px 26px; justify-content: space-between;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+                                <div>
+                                    <span class="card-kicker" style="font-size: 19px;">MAGICPATH · TRYJUICE.AI</span>
+                                    <h3 class="card-h3" style="font-size: 34px; margin-top: 4px;">JUICE-1</h3>
+                                </div>
+                                <div class="font-stencil-en" style="font-size: 52px; line-height: 0.9;">27B</div>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 12px;">
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">MODEL</span>MagicPath(Pietro Schirano)가 개발한 27B 파라미터 디자인 안목(Design Taste) 모델</li>
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">ANTI-SLOP</span>상투적 다크 그라디언트·획일적 UI를 배제하고 디자이너처럼 추론해 완성형 HTML 생성</li>
+                                <li style="font-size: 21px; line-height: 1.46;"><span class="tag-inline" style="font-size: 21px;">SLOP OFF</span><strong>tryjuice.ai/slop-off</strong>에서 Opus·GPT·Gemini 압도. 웹·API·<strong>MCP</strong> 연동</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>AI Slop(인공지능 슬롭)</strong>: 특색 없는 다크 그라디언트·획일적 레이아웃 등 저품질 클리셰 AI 결과물</span>
+                        <span class="glossary-item"><strong>MCP(Model Context Protocol)</strong>: 코딩 에이전트와 외부 도구를 연결하는 표준 프로토콜</span>
+                        <span class="glossary-item"><strong>Elo(Elo Rating)</strong>: 블라인드 1:1 맞대결 결과 기반 상대 실력 점수</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · JUICE-1 &amp; GESTALT</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 25: BLACK FRIDAY AGENTIC SHOPPING (STRIPE × A16Z)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Black Friday Agentic Shopping">
+                <header class="topbar">
+                    <span>04 / AGENTIC COMMERCE</span>
+                    <div class="topbar-right">
+                        <span>STRIPE × A16Z ANALYSIS</span>
+                        <span>BLACK FRIDAY 2026</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 62px;">블랙 프라이데이: AI 에이전트 쇼핑객의 본격 등장</h2>
+                        <p class="page-subhead" style="font-size: 25px;">블랙 프라이데이 AI 에이전트 쇼핑객 3명 중 1명은 첫 경험 — 전주 대비 거래 지표 전방위 급등</p>
+                    </div>
+
+                    <div class="grid-2" style="grid-template-columns: 0.92fr 1.08fr; flex: 1; min-height: 0; gap: 24px;">
+                        <!-- Left: Stat Tablets -->
+                        <div style="display: flex; flex-direction: column; gap: 16px; min-height: 0;">
+                            <div class="grid-3" style="gap: 14px; flex: 0.95;">
+                                <div class="tablet fill-orange reveal reveal-d2" style="padding: 20px 18px;">
+                                    <div class="tablet-num" style="font-size: 76px;">+95<span class="tablet-num-suffix" style="font-size: 28px;">%</span></div>
+                                    <div class="tablet-bottom" style="padding-top: 8px; gap: 6px;">
+                                        <h3 class="tablet-title" style="font-size: 24px;">에이전트 지출</h3>
+                                        <p class="tablet-body" style="font-size: 19px; line-height: 1.4;">전주 대비 결제 총액 95% 급증</p>
+                                    </div>
+                                </div>
+                                <div class="tablet fill-teal reveal reveal-d3" style="padding: 20px 18px;">
+                                    <div class="tablet-num" style="font-size: 76px;">+71<span class="tablet-num-suffix" style="font-size: 28px;">%</span></div>
+                                    <div class="tablet-bottom" style="padding-top: 8px; gap: 6px;">
+                                        <h3 class="tablet-title" style="font-size: 24px;">에이전트 구매</h3>
+                                        <p class="tablet-body" style="font-size: 19px; line-height: 1.4;">전주 대비 구매 건수 71% 증가</p>
+                                    </div>
+                                </div>
+                                <div class="tablet fill-magenta reveal reveal-d4" style="padding: 20px 18px;">
+                                    <div class="tablet-num" style="font-size: 76px; color: var(--bone);">+49<span class="tablet-num-suffix" style="font-size: 28px; color: var(--bone);">%</span></div>
+                                    <div class="tablet-bottom" style="padding-top: 8px; gap: 6px;">
+                                        <h3 class="tablet-title" style="font-size: 24px; color: var(--bone);">에이전트 쇼핑객</h3>
+                                        <p class="tablet-body" style="font-size: 19px; line-height: 1.4; color: var(--bone);">전주 대비 이용자 수 49% 증가</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="color-card fill-paper reveal reveal-d4" style="border: 1.5px solid rgba(10,10,10,0.3); padding: 20px 24px; gap: 8px; flex: 0.7; justify-content: center;">
+                                <span class="card-kicker">FIRST-TIME ADOPTION · STRIPE (11.28.26)</span>
+                                <h3 class="card-h3" style="font-size: 30px;">쇼핑객 3명 중 1명(33%)은 생애 첫 AI 쇼핑</h3>
+                                <p class="font-body" style="font-size: 21px; line-height: 1.45;">
+                                    추수감사절(11/26)을 지나 블랙 프라이데이(11/27) 정오 무렵, 에이전틱 거래량 지수가 기준일(11/19=100) 대비 <strong>350 이상</strong>으로 수직 상승했습니다.
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Right: Chart 1 -->
+                        <div class="reveal reveal-d3" style="background: #EFEBE1; border-radius: 22px; border: 2px solid var(--ink); padding: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            <img src="assets/a16z-blackfriday-agents.jpg" alt="Agents Went Shopping On Black Friday (Stripe × a16z)" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>Agentic Shopping(에이전틱 쇼핑)</strong>: AI 에이전트가 사용자를 대신해 상품 탐색·비교·결제까지 수행하는 소비 형태</span>
+                        <span class="glossary-item"><strong>Index(기준 지수)</strong>: 기준일(11월 19일) 평균 거래량을 100으로 환산한 상대 지표</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · BLACK FRIDAY COMMERCE</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 26: AGENTIC SPENDING BASKET (STRIPE × A16Z)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="Agentic Spending Basket">
+                <header class="topbar">
+                    <span>04 / AGENTIC COMMERCE</span>
+                    <div class="topbar-right">
+                        <span>STRIPE × A16Z ANALYSIS</span>
+                        <span>CATEGORY BREAKDOWN</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame" style="gap: 16px;">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 62px;">올가을 에이전틱 지출 급증: 쇼핑·여행 중심 장바구니</h2>
+                        <p class="page-subhead" style="font-size: 25px;">9월 1일 대비 11,484% 수준으로 폭발 성장 — 소매(51%)와 항공·여행·숙박(33%)이 전체의 84% 차지</p>
+                    </div>
+
+                    <div class="grid-2" style="grid-template-columns: 0.9fr 1.1fr; flex: 1; min-height: 0; gap: 24px;">
+                        <!-- Left: Basket Breakdown -->
+                        <div class="color-card fill-paper reveal reveal-d2" style="border: 1.5px solid rgba(10,10,10,0.3); padding: 24px 28px; gap: 14px; justify-content: space-between;">
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                                <div>
+                                    <span class="card-kicker">AGENTIC SHOPPING BASKET</span>
+                                    <h3 class="card-h3" style="font-size: 32px; margin-top: 4px;">에이전틱 쇼핑 장바구니 구성</h3>
+                                </div>
+                                <div class="font-stencil-en text-orange" style="font-size: 46px; line-height: 0.9;">11,484<span style="font-size: 22px;">%</span></div>
+                            </div>
+                            <div class="card-rule"></div>
+                            <ul class="card-list" style="gap: 14px;">
+                                <li style="font-size: 22px;"><span class="pill fill-teal" style="color: var(--bone); font-size: 18px; padding: 4px 12px; margin-right: 8px;">51%</span><strong>소매(Retail)</strong> — 그중 약 1/3(29.8%)은 생활용품·전자제품·가전</li>
+                                <li style="font-size: 22px;"><span class="pill fill-blue" style="color: var(--bone); font-size: 18px; padding: 4px 12px; margin-right: 8px;">33%</span><strong>항공권 · 여행 · 숙박</strong>(Airfare, travel &amp; lodging)</li>
+                                <li style="font-size: 22px;"><span class="pill fill-mustard" style="font-size: 18px; padding: 4px 12px; margin-right: 8px;">5%</span><strong>월세 · 공과금 · 기타 생활 업무</strong>(Life admin)</li>
+                                <li style="font-size: 22px;"><span class="pill fill-orange" style="font-size: 18px; padding: 4px 12px; margin-right: 8px;">3%</span><strong>행사 및 공연</strong>(Events &amp; performances)</li>
+                                <li style="font-size: 22px;"><span class="pill fill-black" style="color: var(--bone); font-size: 18px; padding: 4px 12px; margin-right: 8px;">9%</span><strong>기타 모든 항목</strong>(Other)</li>
+                            </ul>
+                        </div>
+
+                        <!-- Right: Chart 2 -->
+                        <div class="reveal reveal-d3" style="background: #EFEBE1; border-radius: 22px; border: 2px solid var(--ink); padding: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                            <img src="assets/a16z-agentic-basket.jpg" alt="Agents Go Shopping For Retail & Travel (Stripe × a16z)" style="width: 100%; height: 100%; object-fit: contain; display: block;">
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d4">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>7D Moving Avg(7일 이동평균)</strong>: 최근 7일간의 평균값으로 단기 변동을 완화한 추세 지표</span>
+                        <span class="glossary-item"><strong>Life Admin(생활 행정)</strong>: 월세·공과금·금융 서비스·정부 수수료 등 일상 필수 행정 지출</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · AGENTIC SPENDING</span>
+                </footer>
+            </section>
+
+            <!-- ===========================================
+                 SLIDE 27: W50 KEY TAKEAWAYS (CLOSING)
+                 =========================================== -->
+            <section class="slide slide--bone" data-label="W50 Summary">
+                <header class="topbar">
+                    <span>04 / CLOSING SUMMARY</span>
+                    <div class="topbar-right">
+                        <span>WEEK 50 TAKEAWAYS</span>
+                        <span>3 KEY SHIFTS</span>
+                    </div>
+                </header>
+
+                <div class="slide-frame">
+                    <div class="page-header reveal reveal-d1">
+                        <h2 class="page-headline" style="font-size: 68px;">WEEK 50: 이번 주 AI 산업 3대 핵심 흐름</h2>
+                        <p class="page-subhead" style="font-size: 27px;">오픈 웨이트 프런티어 추격, 온프레미스·암호화 보안, 그리고 실험실과 물리적 일상으로의 확산</p>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="tablet fill-orange reveal reveal-d2">
+                            <div class="tablet-num">01</div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">OPEN WEIGHT 추격</h3>
+                                <p class="tablet-body">
+                                    Amazon Ergo(1.1T · 38점)와 MiniMax-M4(2.74T · 47점)가 독점 모델 수준의 지능과 파격적 단가·자체 칩 효율로 프런티어 경계를 허무는 중.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-teal reveal reveal-d3">
+                            <div class="tablet-num">02</div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">TRUST &amp; CRYPTOGRAPHY</h3>
+                                <p class="tablet-body">
+                                    AWS 온프레미스 팩토리, Bel-0 완전동형암호(FHE), 8대 빅테크 PQC 성명까지 '데이터 주권과 양자내성 보안'이 최우선 경쟁력으로 부상.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="tablet fill-mustard reveal reveal-d4">
+                            <div class="tablet-num">03</div>
+                            <div class="tablet-bottom">
+                                <h3 class="tablet-title">VERTICAL &amp; EDGE AI</h3>
+                                <p class="tablet-body">
+                                    CellGemma의 신약 가상 스크리닝, Muse Charm과 스마트폰형 기기 검토, 0.39초 Live Translate까지 AI가 실험실과 물리적 일상으로 확산.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glossary-bar reveal reveal-d5">
+                        <span class="glossary-tag">GLOSSARY</span>
+                        <span class="glossary-item"><strong>FHE(Fully Homomorphic Encryption)</strong>: 복호화 없는 완전동형암호</span>
+                        <span class="glossary-item"><strong>PQC(Post-Quantum Cryptography)</strong>: 양자내성암호</span>
+                        <span class="glossary-item"><strong>AAII(Artificial Analysis Intelligence Index)</strong>: AI 지능 종합 벤치마크</span>
+                    </div>
+                </div>
+
+                <footer class="footer-chrome">
+                    <span>DEC 2026 · W50</span>
+                    <span>AI WEEKLY · END OF DECK</span>
+                </footer>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Navigation Chrome Outside Stage -->
+    <nav class="deck-controls" aria-label="Slide navigation">
+        <button class="deck-btn" id="homeBtn" title="첫 페이지로 이동 (Home)" aria-label="First slide" style="display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>
+            </svg>
+        </button>
+        <button class="deck-btn" id="prevBtn" aria-label="Previous slide">←</button>
+        <span class="deck-counter" id="slideCounter">01 / 27</span>
+        <button class="deck-btn" id="nextBtn" aria-label="Next slide">→</button>
+    </nav>
+
+    <script>
+        /* ===========================================
+           SLIDE PRESENTATION CONTROLLER
+           Fixed 1920x1080 stage scaling + Navigation
+           =========================================== */
+        class SlidePresentation {
+            constructor() {
+                this.slides = Array.from(document.querySelectorAll('.slide'));
+                this.stage = document.getElementById('deckStage');
+                this.counter = document.getElementById('slideCounter');
+                this.currentSlide = 0;
+                this.wheelLock = false;
+
+                this.setupStageScale();
+                this.setupKeyboardNav();
+                this.setupTouchNav();
+                this.setupWheelNav();
+                this.setupButtonNav();
+                this.showSlide(0);
+            }
+
+            setupStageScale() {
+                const scale = () => {
+                    const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+                    const x = (window.innerWidth - 1920 * factor) / 2;
+                    const y = (window.innerHeight - 1080 * factor) / 2;
+                    this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+                };
+                scale();
+                window.addEventListener('resize', scale);
+            }
+
+            setupKeyboardNav() {
+                document.addEventListener('keydown', (e) => {
+                    if (e.target.getAttribute('contenteditable') === 'true') return;
+                    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+                        e.preventDefault();
+                        this.next();
+                    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+                        e.preventDefault();
+                        this.prev();
+                    } else if (e.key === 'Home') {
+                        e.preventDefault();
+                        this.showSlide(0);
+                    } else if (e.key === 'End') {
+                        e.preventDefault();
+                        this.showSlide(this.slides.length - 1);
+                    }
+                });
+            }
+
+            setupTouchNav() {
+                let startX = 0;
+                let startY = 0;
+                window.addEventListener('touchstart', (e) => {
+                    startX = e.touches[0].clientX;
+                    startY = e.touches[0].clientY;
+                }, { passive: true });
+
+                window.addEventListener('touchend', (e) => {
+                    const dx = e.changedTouches[0].clientX - startX;
+                    const dy = e.changedTouches[0].clientY - startY;
+                    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+                        if (dx < 0) this.next();
+                        else this.prev();
+                    }
+                }, { passive: true });
+            }
+
+            setupWheelNav() {
+                window.addEventListener('wheel', (e) => {
+                    if (this.wheelLock) return;
+                    if (Math.abs(e.deltaY) < 25 && Math.abs(e.deltaX) < 25) return;
+                    this.wheelLock = true;
+                    if (e.deltaY > 0 || e.deltaX > 0) this.next();
+                    else this.prev();
+                    setTimeout(() => { this.wheelLock = false; }, 350);
+                }, { passive: true });
+            }
+
+            setupButtonNav() {
+                document.getElementById('homeBtn').addEventListener('click', () => this.showSlide(0));
+                document.getElementById('prevBtn').addEventListener('click', () => this.prev());
+                document.getElementById('nextBtn').addEventListener('click', () => this.next());
+            }
+
+            next() {
+                if (this.currentSlide < this.slides.length - 1) {
+                    this.showSlide(this.currentSlide + 1);
+                }
+            }
+
+            prev() {
+                if (this.currentSlide > 0) {
+                    this.showSlide(this.currentSlide - 1);
+                }
+            }
+
+            showSlide(index) {
+                this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+                this.slides.forEach((slide, i) => {
+                    const isCurrent = i === this.currentSlide;
+                    slide.classList.toggle('active', isCurrent);
+                    slide.classList.toggle('visible', isCurrent);
+                });
+                const cur = String(this.currentSlide + 1).padStart(2, '0');
+                const tot = String(this.slides.length).padStart(2, '0');
+                this.counter.textContent = `${cur} / ${tot}`;
+            }
+        }
+
+        /* ===========================================
+           INLINE EDITING CONTROLLER (E KEY / HOTZONE)
+           =========================================== */
+        class InlineEditor {
+            constructor() {
+                this.isActive = false;
+                this.storageKey = 'ai-weekly-w50-stencil-tablet-edits';
+                this.editableSelectors = 'h1, h2, h3, p, li, .action-bar-text, .quote-text, .quote-attribution, .tablet-num, .bar-val';
+                this.editToggle = document.getElementById('editToggle');
+                this.saveBtn = document.getElementById('editSaveBtn');
+                this.restoreEdits();
+                this.setupEvents();
+            }
+
+            toggleEditMode() {
+                this.isActive = !this.isActive;
+                document.body.classList.toggle('edit-mode', this.isActive);
+                this.editToggle.classList.toggle('active', this.isActive);
+                this.editToggle.textContent = this.isActive ? 'DONE (E)' : 'EDIT (E)';
+
+                document.querySelectorAll(this.editableSelectors).forEach((el) => {
+                    if (this.isActive) {
+                        el.setAttribute('data-editable', 'true');
+                        el.setAttribute('contenteditable', 'true');
+                    } else {
+                        el.removeAttribute('data-editable');
+                        el.removeAttribute('contenteditable');
+                    }
+                });
+
+                if (!this.isActive) this.persistEdits();
+            }
+
+            persistEdits() {
+                const payload = {};
+                document.querySelectorAll('.slide').forEach((slide, idx) => {
+                    payload[idx] = slide.innerHTML;
+                });
+                try {
+                    localStorage.setItem(this.storageKey, JSON.stringify(payload));
+                } catch (_) {}
+            }
+
+            restoreEdits() {
+                try {
+                    const raw = localStorage.getItem(this.storageKey);
+                    if (!raw) return;
+                    const payload = JSON.parse(raw);
+                    document.querySelectorAll('.slide').forEach((slide, idx) => {
+                        if (payload[idx]) slide.innerHTML = payload[idx];
+                    });
+                } catch (_) {}
+            }
+
+            exportHtml() {
+                if (this.isActive) this.toggleEditMode();
+                const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'ai-weekly-w50-stencil-tablet.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            }
+
+            setupEvents() {
+                const hotzone = document.querySelector('.edit-hotzone');
+                let hideTimeout = null;
+
+                this.editToggle.addEventListener('click', () => this.toggleEditMode());
+                this.saveBtn.addEventListener('click', () => this.exportHtml());
+
+                hotzone.addEventListener('mouseenter', () => {
+                    clearTimeout(hideTimeout);
+                    this.editToggle.classList.add('show');
+                });
+                hotzone.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+                this.editToggle.addEventListener('mouseenter', () => clearTimeout(hideTimeout));
+                this.editToggle.addEventListener('mouseleave', () => {
+                    hideTimeout = setTimeout(() => {
+                        if (!this.isActive) this.editToggle.classList.remove('show');
+                    }, 400);
+                });
+                hotzone.addEventListener('click', () => this.toggleEditMode());
+
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute('contenteditable') !== 'true') {
+                        e.preventDefault();
+                        this.toggleEditMode();
+                    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+                        e.preventDefault();
+                        this.exportHtml();
+                    }
+                });
+            }
+        }
+
+        /* ===========================================
+           DYNAMIC SVG CHARTS (AAII v5.0.2 & VOXELBENCH)
+           =========================================== */
+        function renderAaiiChart() {
+            const svg = document.getElementById('aaiiSvg');
+            if (!svg) return;
+            const ns = 'http://www.w3.org/2000/svg';
+            const data = [
+                { name: 'GPT-6.2 Astra', score: 62, hl: null },
+                { name: 'Gemini 4 Neon', score: 62, hl: null },
+                { name: 'Gemini 4 Carbon', score: 60, hl: null },
+                { name: 'Claude Opus 5.5', score: 59, hl: null },
+                { name: 'GPT-6.2 Sol', score: 57, hl: null },
+                { name: 'Claude Sonnet 5.5', score: 55, hl: null },
+                { name: 'Gemini 4 Hydrogen', score: 54, hl: null },
+                { name: 'GPT-6.1 Terra', score: 51, hl: null },
+                { name: 'Muse Wonder Full', score: 50, hl: null },
+                { name: 'MiniMax-M4', score: 47, hl: 'magenta' },
+                { name: 'Kimi K3.1 Pro', score: 47, hl: null },
+                { name: 'Muse Wonder', score: 44, hl: null },
+                { name: 'Qwen4 Max', score: 43, hl: null },
+                { name: 'GLM-5.4', score: 42, hl: null },
+                { name: 'Step 5', score: 40, hl: null },
+                { name: 'Amazon Ergo', score: 38, hl: 'orange' },
+                { name: 'Claude Haiku 5.5', score: 37, hl: null },
+                { name: 'Muse Ember', score: 36, hl: null },
+                { name: 'Grok 4.7', score: 35, hl: null },
+                { name: 'Tencent Hy4', score: 35, hl: null },
+                { name: 'DeepSeek V4.1F', score: 32, hl: null },
+                { name: 'ERNIE 5.5 Flash', score: 31, hl: null },
+                { name: 'Inkling 2 Small', score: 31, hl: null },
+                { name: 'GPT-6 Luna', score: 28, hl: null },
+                { name: 'Mistral Large 4', score: 26, hl: null },
+                { name: 'Qwen4 35B A3B', score: 25, hl: 'teal' },
+                { name: 'Inkling 2 Mini', score: 20, hl: null },
+                { name: 'K2 Horizon 375B', score: 18, hl: null },
+                { name: 'Beam 1.0', score: 18, hl: null },
+                { name: 'Nemotron 3.5', score: 14, hl: null }
+            ];
+
+            const baseY = 345;
+            const maxH = 260;
+            const maxScore = 62;
+            const startX = 24;
+            const stepX = 56.8;
+            const barW = 42;
+
+            // Grid lines
+            [20, 40, 60].forEach((tick) => {
+                const y = baseY - (tick / maxScore) * maxH;
+                const line = document.createElementNS(ns, 'line');
+                line.setAttribute('x1', 10);
+                line.setAttribute('x2', 1730);
+                line.setAttribute('y1', y);
+                line.setAttribute('y2', y);
+                line.setAttribute('stroke', 'rgba(10,10,10,0.12)');
+                line.setAttribute('stroke-dasharray', '4 4');
+                svg.appendChild(line);
+            });
+
+            // Baseline
+            const baseLine = document.createElementNS(ns, 'line');
+            baseLine.setAttribute('x1', 10);
+            baseLine.setAttribute('x2', 1730);
+            baseLine.setAttribute('y1', baseY);
+            baseLine.setAttribute('y2', baseY);
+            baseLine.setAttribute('stroke', '#0A0A0A');
+            baseLine.setAttribute('stroke-width', '2');
+            svg.appendChild(baseLine);
+
+            data.forEach((d, idx) => {
+                const x = startX + idx * stepX;
+                const h = (d.score / maxScore) * maxH;
+                const y = baseY - h;
+                const fill = d.hl === 'magenta' ? '#C73B7A' : d.hl === 'orange' ? '#EE7A2E' : d.hl === 'teal' ? '#2D7E73' : '#BFB8A6';
+                const textFill = (d.hl === 'magenta' || d.hl === 'teal') ? '#E2DCC9' : '#0A0A0A';
+
+                // Highlight halo tightly around bar + pill badge cleanly ABOVE the rounded rectangle
+                if (d.hl) {
+                    const ring = document.createElementNS(ns, 'rect');
+                    ring.setAttribute('x', x - 5);
+                    ring.setAttribute('y', y - 5);
+                    ring.setAttribute('width', barW + 10);
+                    ring.setAttribute('height', h + 10);
+                    ring.setAttribute('rx', 9);
+                    ring.setAttribute('fill', 'none');
+                    ring.setAttribute('stroke', fill);
+                    ring.setAttribute('stroke-width', '3.5');
+                    ring.classList.add('svg-node-pop');
+                    svg.appendChild(ring);
+
+                    const labelStr = d.hl === 'magenta' ? '★ M4' : d.hl === 'orange' ? '★ ERGO' : '★ QWEN4';
+                    const pillW = d.hl === 'magenta' ? 68 : d.hl === 'orange' ? 82 : 90;
+                    const pillX = x + barW / 2 - pillW / 2;
+                    const pillY = y - 40;
+
+                    const pillBg = document.createElementNS(ns, 'rect');
+                    pillBg.setAttribute('x', pillX);
+                    pillBg.setAttribute('y', pillY);
+                    pillBg.setAttribute('width', pillW);
+                    pillBg.setAttribute('height', 26);
+                    pillBg.setAttribute('rx', 13);
+                    pillBg.setAttribute('fill', fill);
+                    pillBg.classList.add('svg-node-pop');
+                    svg.appendChild(pillBg);
+
+                    const badge = document.createElementNS(ns, 'text');
+                    badge.setAttribute('x', x + barW / 2);
+                    badge.setAttribute('y', pillY + 19);
+                    badge.setAttribute('text-anchor', 'middle');
+                    badge.setAttribute('font-family', 'Barlow Condensed, sans-serif');
+                    badge.setAttribute('font-size', '18');
+                    badge.setAttribute('font-weight', '800');
+                    badge.setAttribute('fill', textFill);
+                    badge.classList.add('svg-node-pop');
+                    badge.textContent = labelStr;
+                    svg.appendChild(badge);
+                }
+
+                // Bar
+                const rect = document.createElementNS(ns, 'rect');
+                rect.setAttribute('x', x);
+                rect.setAttribute('y', y);
+                rect.setAttribute('width', barW);
+                rect.setAttribute('height', h);
+                rect.setAttribute('rx', 6);
+                rect.setAttribute('fill', fill);
+                rect.classList.add('svg-bar-v');
+                rect.style.transitionDelay = `${0.08 + idx * 0.022}s`;
+                svg.appendChild(rect);
+
+                // Score inside bar
+                const scoreTxt = document.createElementNS(ns, 'text');
+                scoreTxt.setAttribute('x', x + barW / 2);
+                scoreTxt.setAttribute('y', y + Math.min(h / 2 + 7, 34));
+                scoreTxt.setAttribute('text-anchor', 'middle');
+                scoreTxt.setAttribute('font-family', 'Barlow Condensed, sans-serif');
+                scoreTxt.setAttribute('font-size', d.hl ? '23' : '19');
+                scoreTxt.setAttribute('font-weight', '800');
+                scoreTxt.setAttribute('fill', textFill);
+                scoreTxt.classList.add('svg-node-pop');
+                scoreTxt.textContent = d.score;
+                svg.appendChild(scoreTxt);
+
+                // Rotated label
+                const lbl = document.createElementNS(ns, 'text');
+                lbl.setAttribute('x', x + barW / 2 + 4);
+                lbl.setAttribute('y', baseY + 14);
+                lbl.setAttribute('text-anchor', 'end');
+                lbl.setAttribute('transform', `rotate(-48 ${x + barW / 2 + 4} ${baseY + 14})`);
+                lbl.setAttribute('font-family', 'Inter, sans-serif');
+                lbl.setAttribute('font-size', d.hl ? '16' : '14');
+                lbl.setAttribute('font-weight', d.hl ? '700' : '500');
+                lbl.setAttribute('fill', d.hl ? fill : '#0A0A0A');
+                lbl.textContent = d.name;
+                svg.appendChild(lbl);
+            });
+        }
+
+        function renderVoxelChart() {
+            const svg = document.getElementById('voxelSvg');
+            if (!svg) return;
+            const ns = 'http://www.w3.org/2000/svg';
+            const rows = [
+                { name: 'Gemini 5 Krypton', val: 1875, ci: '±40', color: '#3F73B7', text: '#E2DCC9' },
+                { name: 'Opus Next', val: 1840, ci: '±42', color: '#A06A3C', text: '#0A0A0A' },
+                { name: 'GPT-6.2 Sol', val: 1480, ci: '±45', color: '#0A0A0A', text: '#E2DCC9' },
+                { name: 'GPT-6.2 Astra', val: 1478, ci: '±54', color: '#0A0A0A', text: '#E2DCC9' },
+                { name: 'GPT-6 Astra', val: 1466, ci: '±58', color: '#0A0A0A', text: '#E2DCC9' },
+                { name: 'GPT-6.1 Sol', val: 1443, ci: '±68', color: '#0A0A0A', text: '#E2DCC9' },
+                { name: 'Gemini 4 Carbon', val: 1423, ci: '±44', color: '#3F73B7', text: '#E2DCC9' },
+                { name: 'Claude Fable 5.2', val: 1406, ci: '±34', color: '#A06A3C', text: '#0A0A0A' },
+                { name: 'Claude Opus 5.5', val: 1387, ci: '±56', color: '#A06A3C', text: '#0A0A0A' },
+                { name: 'Gemini 4 Neon', val: 1346, ci: '±39', color: '#3F73B7', text: '#E2DCC9' }
+            ];
+
+            const minV = 1200;
+            const maxV = 2000;
+            const startX = 290;
+            const plotW = 1260;
+            const rowH = 42;
+
+            // Vertical grid lines
+            [1200, 1400, 1600, 1800, 2000].forEach((tick) => {
+                const x = startX + ((tick - minV) / (maxV - minV)) * plotW;
+                const line = document.createElementNS(ns, 'line');
+                line.setAttribute('x1', x);
+                line.setAttribute('x2', x);
+                line.setAttribute('y1', 12);
+                line.setAttribute('y2', 435);
+                line.setAttribute('stroke', tick === 1200 ? '#0A0A0A' : 'rgba(10,10,10,0.14)');
+                line.setAttribute('stroke-width', tick === 1200 ? '2' : '1');
+                if (tick !== 1200) line.setAttribute('stroke-dasharray', '4 4');
+                svg.appendChild(line);
+
+                const t = document.createElementNS(ns, 'text');
+                t.setAttribute('x', x);
+                t.setAttribute('y', 465);
+                t.setAttribute('text-anchor', 'middle');
+                t.setAttribute('font-family', 'Barlow Condensed, sans-serif');
+                t.setAttribute('font-size', '20');
+                t.setAttribute('font-weight', '700');
+                t.setAttribute('fill', '#0A0A0A');
+                t.textContent = tick;
+                svg.appendChild(t);
+            });
+
+            rows.forEach((r, idx) => {
+                const y = 16 + idx * rowH;
+                const w = ((r.val - minV) / (maxV - minV)) * plotW;
+
+                // Model name
+                const lbl = document.createElementNS(ns, 'text');
+                lbl.setAttribute('x', startX - 18);
+                lbl.setAttribute('y', y + 23);
+                lbl.setAttribute('text-anchor', 'end');
+                lbl.setAttribute('font-family', 'Inter, sans-serif');
+                lbl.setAttribute('font-size', '21');
+                lbl.setAttribute('font-weight', idx < 2 ? '700' : '600');
+                lbl.setAttribute('fill', '#0A0A0A');
+                lbl.textContent = r.name;
+                svg.appendChild(lbl);
+
+                // Bar
+                const bar = document.createElementNS(ns, 'rect');
+                bar.setAttribute('x', startX);
+                bar.setAttribute('y', y + 4);
+                bar.setAttribute('width', w);
+                bar.setAttribute('height', 28);
+                bar.setAttribute('rx', 6);
+                bar.setAttribute('fill', r.color);
+                bar.classList.add('svg-bar-h');
+                bar.style.transitionDelay = `${0.08 + idx * 0.05}s`;
+                svg.appendChild(bar);
+
+                // Value + CI
+                const valTxt = document.createElementNS(ns, 'text');
+                valTxt.setAttribute('x', startX + w + 14);
+                valTxt.setAttribute('y', y + 24);
+                valTxt.setAttribute('font-family', 'Barlow Condensed, sans-serif');
+                valTxt.setAttribute('font-size', '24');
+                valTxt.setAttribute('font-weight', '800');
+                valTxt.setAttribute('fill', '#0A0A0A');
+                valTxt.classList.add('svg-node-pop');
+                valTxt.textContent = `${r.val} `;
+
+                const ciSpan = document.createElementNS(ns, 'tspan');
+                ciSpan.setAttribute('font-size', '18');
+                ciSpan.setAttribute('font-weight', '600');
+                ciSpan.setAttribute('fill', 'rgba(10,10,10,0.6)');
+                ciSpan.textContent = r.ci;
+                valTxt.appendChild(ciSpan);
+                svg.appendChild(valTxt);
+            });
+        }
+
+        renderAaiiChart();
+        renderVoxelChart();
+
+        const deck = new SlidePresentation();
+        const editor = new InlineEditor();
+    </script>
+</body>
+</html>
