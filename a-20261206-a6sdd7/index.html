@@ -1198,6 +1198,72 @@
             outline-offset: 4px;
             cursor: text;
         }
+
+        /* Presenter Notes Drawer (Outside Stage) */
+        .notes-toggle {
+            background: transparent;
+            border: 1px solid rgba(226, 220, 201, 0.35);
+            color: var(--bone);
+            font-family: var(--font-chrome);
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            padding: 4px 12px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+        .notes-toggle.active,
+        .notes-toggle:hover {
+            background: var(--orange);
+            color: var(--ink);
+            border-color: var(--orange);
+        }
+        .notes-drawer {
+            position: fixed;
+            right: 24px;
+            bottom: 76px;
+            width: min(540px, calc(100vw - 48px));
+            background: rgba(10, 10, 10, 0.94);
+            color: var(--bone);
+            border: 1.5px solid rgba(226, 220, 201, 0.35);
+            border-radius: 18px;
+            padding: 18px 22px;
+            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            backdrop-filter: blur(10px);
+        }
+        .notes-drawer.open {
+            display: flex;
+        }
+        .notes-drawer-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-chrome);
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: var(--orange);
+            text-transform: uppercase;
+        }
+        .notes-drawer-close {
+            background: transparent;
+            border: none;
+            color: var(--bone);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+        .notes-drawer-body {
+            font-family: var(--font-body);
+            font-size: 15px;
+            line-height: 1.58;
+            color: var(--bone);
+            word-break: keep-all;
+        }
     </style>
 </head>
 <body>
@@ -1214,6 +1280,7 @@
                  SLIDE 01: COVER
                  =========================================== -->
             <section class="slide slide--bone active" data-label="Cover">
+                <aside class="slide-note" hidden>2026년 12월 1주차(W50) AI Weekly 브리핑 표지입니다. 이번 주는 1.1T~2.74T 규모의 오픈 웨이트 모델 경쟁, AWS 온프레미스 AI 팩토리와 메타의 독립형 하드웨어, 완전동형암호(FHE) 및 양자내성암호(PQC) 보안, 그리고 세포 시뮬레이션·디자인 AI·에이전틱 커머스까지 폭넓은 변화를 다룹니다.</aside>
                 <div class="cover-wrap">
                     <div class="cover-top-row reveal reveal-d1">
                         <span class="cover-super">AI WEEKLY BRIEFING · VOL. 50</span>
@@ -1252,6 +1319,7 @@
                  SLIDE 02: AGENDA (DARK FIELD + ORGANIC BLOBS)
                  =========================================== -->
             <section class="slide slide--black" data-label="Agenda">
+                <aside class="slide-note" hidden>이번 브리핑의 4대 핵심 축입니다. ① 오픈 웨이트·Gemini 4 가속 경쟁, ② 엔터프라이즈 온프레미스 인프라와 AI 전용 기기, ③ 복호화 없는 FHE와 PQC 보안 전환, ④ 과학·디자인·에이전틱 커머스로 확장되는 AI 생태계를 순서대로 살펴봅니다.</aside>
                 <div class="agenda-wrap">
                     <div class="agenda-header reveal reveal-d1">
                         <h2 class="agenda-title">WEEK 50 AGENDA</h2>
@@ -1319,6 +1387,7 @@
                  SLIDE 03: SECTION 01 DIVIDER
                  =========================================== -->
             <section class="slide slide--black" data-label="Section 01">
+                <aside class="slide-note" hidden>첫 번째 섹션에서는 아마존 Ergo, 미니맥스 M4, 그리고 구글 Gemini 4 시리즈의 성능 가속과 라인업 확장을 중심으로 프런티어·오픈 웨이트 모델 지형 변화를 다룹니다.</aside>
                 <div class="divider-num text-orange reveal reveal-d1">01</div>
                 <div class="divider-eyebrow reveal reveal-d2">SECTION 01 · FRONTIER &amp; OPEN WEIGHT</div>
                 <div class="divider-text-block reveal reveal-d3">
@@ -1334,6 +1403,7 @@
                  SLIDE 04: AMAZON ERGO (TABLET CARDS)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Amazon Ergo">
+                <aside class="slide-note" hidden>아마존의 1.1조 파라미터 MoE 오픈 웨이트 모델 Ergo는 AAII 38점으로 미국 오픈 웨이트 모델 중 1위를 기록했습니다. Trainium3SR SRAM 디코딩 칩 결합 시 초당 2,200토큰을 생성하며, 차세대 Trainium4는 연산 10배·대역폭 5배를 목표로 개발 중입니다.</aside>
                 <header class="topbar">
                     <span>01 / OPEN WEIGHT MODELS</span>
                     <div class="topbar-right">
@@ -1398,6 +1468,7 @@
                  SLIDE 05: BENCHMARK MATRIX
                  =========================================== -->
             <section class="slide slide--bone" data-label="Open Weight Matrix">
+                <aside class="slide-note" hidden>아마존 Ergo, Inkling 2 Small, GPT-6.1 Terra, MiniMax-M4의 핵심 지표를 나란히 비교합니다. Ergo는 코딩 벤치마크(TB4.1 49%)에서 강점을 보이고, MiniMax-M4는 AAII 47점과 초저가 API($0.8/$3.1)로 오픈 웨이트 최상위권을 형성하고 있습니다.</aside>
                 <header class="topbar">
                     <span>01 / OPEN WEIGHT MODELS</span>
                     <div class="topbar-right">
@@ -1480,6 +1551,7 @@
                  SLIDE 06: AAII v5.0.2 ANIMATED SVG CHART
                  =========================================== -->
             <section class="slide slide--bone" data-label="AAII v5.0.2 SVG">
+                <aside class="slide-note" hidden>Artificial Analysis Intelligence Index v5.0.2 기준 30개 주요 모델 순위입니다. MiniMax-M4(47점)는 Kimi K3.1 Pro와 동점으로 오픈 웨이트 최상위권에 올랐고, Amazon Ergo(38점)는 미국 오픈 웨이트 1위, 경량 MoE인 Qwen4 35B A3B(25점)도 주요 비교군으로 자리잡았습니다.</aside>
                 <header class="topbar">
                     <span>01 / OPEN WEIGHT MODELS</span>
                     <div class="topbar-right">
@@ -1536,6 +1608,7 @@
                  SLIDE 06: MINIMAX M4
                  =========================================== -->
             <section class="slide slide--bone" data-label="MiniMax M4">
+                <aside class="slide-note" hidden>미니맥스 M4는 전체 2.74조·활성 660억 파라미터와 100만 토큰 컨텍스트를 제공합니다. 특히 KV 캐시를 HBM에서 SSD로 오프로딩하는 MSA2·MFlashKV 기술로 메모리 병목을 줄여, 화웨이 Ascend 950DT 등 중국산 가속기에서도 높은 처리량을 강조합니다.</aside>
                 <header class="topbar">
                     <span>01 / OPEN WEIGHT MODELS</span>
                     <div class="topbar-right">
@@ -1600,6 +1673,7 @@
                  SLIDE 07: GOOGLE GEMINI 4 ACCELERATION
                  =========================================== -->
             <section class="slide slide--bone" data-label="Gemini 4 Acceleration">
+                <aside class="slide-note" hidden>구글은 9월 29일 Gemini 4 시리즈(Argon·Carbon·Hydrogen·Neon) 출시 이후 주당 성능 개선 폭이 0.8점에서 4.5점으로 5.6배 가속화되었습니다. 동시에 첫 음성 응답 0.39초, 70개+ 언어 실시간 번역을 지원하는 Gemini 4 Live도 공개했습니다.</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -1685,6 +1759,7 @@
                  SLIDE 09: GEMINI 4 RECURSIVE ACCELERATION (SVG)
                  =========================================== -->
             <section class="slide slide--black" data-label="Gemini 4 Recursive SVG">
+                <aside class="slide-note" hidden>Argon에서 Carbon, Hydrogen, Neon으로 이어지는 세대별 연쇄 개선이 다음 모델의 연구·학습·코드 개발을 가속하는 '재귀적 자기개선(Recursive Self-Improvement)' 곡선을 보여줍니다. 일정한 선형 발전 속도를 넘어 지수적 도약 구간에 진입했음을 시사합니다.</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -1778,6 +1853,7 @@
                  SLIDE 09: PRETRAINING LOSS OVER TIME (SVG)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Pretraining Loss SVG">
+                <aside class="slide-note" hidden>Anthropic과 OpenAI의 코드베이스별 사전학습 손실(Log Scale) 감소 추이입니다. Fable 5.2(Anthropic)와 GPT-6.2 Astra(OpenAI)까지 지속적인 스케일링 개선이 이어지고 있으며, 그래프 하단의 이중 원은 미공개 내부 모델을 나타냅니다.</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -1927,6 +2003,7 @@
                  SLIDE 08: GEMINI 4 PERIODIC TABLE LINEUP
                  =========================================== -->
             <section class="slide slide--bone" data-label="Gemini 4 Lineup">
+                <aside class="slide-note" hidden>유출 및 Arena 관측을 기반으로 정리한 Gemini 4 주기율표 라인업입니다. 맥스 티어 후보 Krypton, Neon과 Helium을 동시 학습한 Sodium, Flash급 Helium, 초저가 Flash Lite용 Helix까지 모든 가격대를 촘촘히 채우고 있습니다.</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -2007,6 +2084,7 @@
                  SLIDE 12: GEMINI 4 GLUON, COBALT & ULTRA
                  =========================================== -->
             <section class="slide slide--bone" data-label="Gemini 4 Gluon Cobalt Ultra">
+                <aside class="slide-note" hidden>구글 발견 코드(classifyGeminiModelTier)에서 포착된 신규 계층 정보입니다. Opus 5.5를 압도하는 Flash-Lite 티어 'Gluon', Pro 티어 'Krypton·Cobalt', 그리고 Fable급 경쟁을 겨냥한 최상위 'Ultra' 등급이 확인되었습니다.</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -2093,6 +2171,7 @@
                  SLIDE 11: VOXELBENCH RATINGS (SVG)
                  =========================================== -->
             <section class="slide slide--bone" data-label="VoxelBench SVG">
+                <aside class="slide-note" hidden>3D 복셀 씬(Voxel Scene) 구축 1:1 대결 평가인 VoxelBench Top 10 리더보드입니다. Gemini 5 Krypton(1875 ±40)과 Opus Next(1840 ±42)가 1800점대 양강을 형성하며, 1400점대 중위권과 큰 격차를 보입니다(X축 1200~2000 기준).</aside>
                 <header class="topbar">
                     <span>01 / FRONTIER MODELS</span>
                     <div class="topbar-right">
@@ -2137,6 +2216,7 @@
                  SLIDE 09: SECTION 02 DIVIDER
                  =========================================== -->
             <section class="slide slide--black" data-label="Section 02">
+                <aside class="slide-note" hidden>두 번째 섹션에서는 클라우드의 경계를 넘어 고객 데이터센터로 들어가는 AWS 온프레미스 AI 팩토리와, 스마트폰을 대체하려는 메타의 개인용 AI 하드웨어 전략을 다룹니다.</aside>
                 <div class="divider-num text-magenta reveal reveal-d1">02</div>
                 <div class="divider-eyebrow reveal reveal-d2">SECTION 02 · ENTERPRISE &amp; HARDWARE</div>
                 <div class="divider-text-block reveal reveal-d3">
@@ -2152,6 +2232,7 @@
                  SLIDE 10: AWS AI FACTORIES
                  =========================================== -->
             <section class="slide slide--bone" data-label="AWS AI Factories">
+                <aside class="slide-note" hidden>AWS AI Factories는 고객 데이터센터 내에 Trainium·GPU 기반 전용 인프라를 구축해 OpenAI와 Anthropic 모델을 온프레미스로 제공합니다. Nitro v7로 데이터 접근을 원천 차단하며, OpenAI 공동 FDE(전방 배치 엔지니어링)와 Claude Managed Agents를 통해 엔터프라이즈 도입을 가속합니다.</aside>
                 <header class="topbar">
                     <span>02 / ENTERPRISE AI</span>
                     <div class="topbar-right">
@@ -2218,6 +2299,7 @@
                  SLIDE 11: META MUSE CHARM
                  =========================================== -->
             <section class="slide slide--bone" data-label="Meta Muse Charm">
+                <aside class="slide-note" hidden>메타가 출시한 $299 독립형 AI 에이전트 기기 '뮤즈 참'입니다. 2인치 OLED, 5G(12개월 무료), 전·후면 카메라, 24시간 배터리를 갖췄으며, 탈스마트폰 집중감과 가성비에 대한 호평과 함께 1년 후 유료 통신비 전환에 대한 신중론이 공존합니다.</aside>
                 <header class="topbar">
                     <span>02 / AI HARDWARE</span>
                     <div class="topbar-right">
@@ -2302,6 +2384,7 @@
                  SLIDE 12: SECTION 03 DIVIDER
                  =========================================== -->
             <section class="slide slide--black" data-label="Section 03">
+                <aside class="slide-note" hidden>세 번째 섹션에서는 AI 서비스 제공자조차 데이터를 볼 수 없는 완전동형암호(FHE) 추론과, 양자컴퓨터 시대를 대비한 글로벌 빅테크 8개사의 양자내성암호(PQC) 전환 움직임을 살펴봅니다.</aside>
                 <div class="divider-num text-teal reveal reveal-d1">03</div>
                 <div class="divider-eyebrow reveal reveal-d2">SECTION 03 · PRIVACY &amp; CRYPTOGRAPHY</div>
                 <div class="divider-text-block reveal reveal-d3">
@@ -2317,6 +2400,7 @@
                  SLIDE 16: ORION CONSTELLATION & BETELGEUSE (SVG)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Orion Betelgeuse SVG">
+                <aside class="slide-note" hidden>오리온자리 왼쪽 어깨를 이루는 적색 초거성 베텔게우스(α Orionis) 성도입니다. 지구에서 약 550~650광년 거리에 있으며, 아랍어 '거인의 어깨'에서 유래한 이름과 청색 초거성 리겔(Rigel)과의 대비 등 천문학적·네이밍 맥락을 함께 정리했습니다.</aside>
                 <header class="topbar">
                     <span>03 / ASTRONOMY &amp; NAMING CONTEXT</span>
                     <div class="topbar-right">
@@ -2449,6 +2533,7 @@
                  SLIDE 17: BELFORT LABS BEL-0 (PROCESS FLOW)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Belfort Bel-0 FHE">
+                <aside class="slide-note" hidden>Belfort Labs의 Bel-0은 완전동형암호(FHE)를 적용해 프롬프트와 응답을 복호화 없이 암호문 상태로 추론합니다. Llama 3.1 8B 기반 B200에서 초당 1.7토큰을 생성하며, 내년 20배 빠른 Bel-1 출시로 의료·금융·법률 분야 도입이 기대됩니다.</aside>
                 <header class="topbar">
                     <span>03 / PRIVACY AI</span>
                     <div class="topbar-right">
@@ -2521,6 +2606,7 @@
                  SLIDE 18: POST-QUANTUM CRYPTOGRAPHY (QUOTE LEFT + STATEMENT VISUAL RIGHT)
                  =========================================== -->
             <section class="slide slide--black" data-label="PQC Joint Statement">
+                <aside class="slide-note" hidden>아마존·앤트로픽·애플·클라우드플레어·구글·MS·오픈AI·오라클 등 8개 빅테크 기업이 NIST 양자내성암호(PQC) 표준 전환을 지지하는 공동성명을 발표했습니다. 매튜 프린스 Cloudflare CEO는 이를 'Post-AI 표준'이라 부르며 시급한 대응을 경고했습니다.</aside>
                 <header class="topbar">
                     <span>03 / POST-QUANTUM SECURITY</span>
                     <div class="topbar-right">
@@ -2614,6 +2700,7 @@
                  SLIDE 15: SECTION 04 DIVIDER
                  =========================================== -->
             <section class="slide slide--black" data-label="Section 04">
+                <aside class="slide-note" hidden>마지막 섹션에서는 암세포 표적 발굴 등 과학 분야 오픈 모델(CellGemma·MedGemma 2), 디자인 특화 AI(Gestalt·Juice-1), 그리고 블랙 프라이데이 에이전틱 커머스 데이터까지 실제 산업 확산을 다룹니다.</aside>
                 <div class="divider-num text-mustard reveal reveal-d1">04</div>
                 <div class="divider-eyebrow reveal reveal-d2">SECTION 04 · SCIENCE &amp; ECOSYSTEM</div>
                 <div class="divider-text-block reveal reveal-d3">
@@ -2629,6 +2716,7 @@
                  SLIDE 16: CELLGEMMA & MEDGEMMA 2
                  =========================================== -->
             <section class="slide slide--bone" data-label="CellGemma">
+                <aside class="slide-note" hidden>좌측 CellGemma는 5.64억+ 세포 상태를 학습해 실험실 진입 전 약물 반응을 가상 스크리닝하고 CAR-T 난치 암세포 사멸을 입증했습니다. 우측 MedGemma 2는 Gemma 4 기반 의료 에이전트로 HL7 FHIR·EHR 조회와 임상 지침 근거 답변, 멀티모달 진단을 지원합니다.</aside>
                 <header class="topbar">
                     <span>04 / AI FOR SCIENCE</span>
                     <div class="topbar-right">
@@ -2704,6 +2792,7 @@
                  SLIDE 21: ECOSYSTEM, SIRI, MUSE DEVICE & GEMINI 4 LIVE
                  =========================================== -->
             <section class="slide slide--bone" data-label="Ecosystem & Edge Updates">
+                <aside class="slide-note" hidden>Apple Siri는 AP·CNN·WP 등 20+ 뉴스 매체와 제휴해 AI 답변에 원문 링크를 제공하며, 메타는 Muse 중심의 스마트폰형 신규 디바이스를 검토 중입니다. 구글 Gemini 4 Live는 0.39초 음성 응답과 70개+ 언어 실시간 번역을 구현했습니다.</aside>
                 <header class="topbar">
                     <span>04 / ECOSYSTEM &amp; VOICE AI</span>
                     <div class="topbar-right">
@@ -2769,6 +2858,7 @@
                  SLIDE 24: AI DESIGN TASTE (JUICE-1 & GESTALT)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Juice-1 & Gestalt">
+                <aside class="slide-note" hidden>기존 'AI 슬롭'을 넘어 인간 디자이너의 안목을 구현하는 두 디자인 AI 비교입니다. 좌측 Gestalt(Elo 1,928점 1위)는 구상·탐색과 코딩 팀 지시를 분리했고, 우측 Juice-1(27B)은 Slop Off 벤치마크 성과와 MCP 연동을 제공하며, 중앙 GIF에서 실제 UI 출력 차이를 확인할 수 있습니다.</aside>
                 <header class="topbar">
                     <span>04 / DESIGN TASTE AI</span>
                     <div class="topbar-right">
@@ -2844,6 +2934,7 @@
                  SLIDE 25: BLACK FRIDAY AGENTIC SHOPPING (STRIPE × A16Z)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Black Friday Agentic Shopping">
+                <aside class="slide-note" hidden>Stripe 분석 기준 올해 블랙 프라이데이 AI 에이전트 쇼핑객 3명 중 1명은 첫 경험이었습니다. 전주 대비 에이전트 지출 +95%, 구매 +71%, 쇼핑객 +49%가 급증했으며, 11/27 정오 무렵 거래량 지수가 기준일(100) 대비 350을 돌파했습니다.</aside>
                 <header class="topbar">
                     <span>04 / AGENTIC COMMERCE</span>
                     <div class="topbar-right">
@@ -2917,6 +3008,7 @@
                  SLIDE 26: AGENTIC SPENDING BASKET (STRIPE × A16Z)
                  =========================================== -->
             <section class="slide slide--bone" data-label="Agentic Spending Basket">
+                <aside class="slide-note" hidden>올가을 에이전틱 지출은 9월 1일 대비 11,484% 수준으로 폭발 성장했습니다. 장바구니 구성을 보면 소매(51%, 그중 약 1/3이 생활용품·전자제품)와 항공·여행·숙박(33%)이 전체의 84%를 차지하며 실생활 소비로 빠르게 안착하고 있습니다.</aside>
                 <header class="topbar">
                     <span>04 / AGENTIC COMMERCE</span>
                     <div class="topbar-right">
@@ -2974,6 +3066,7 @@
                  SLIDE 27: W50 KEY TAKEAWAYS (CLOSING)
                  =========================================== -->
             <section class="slide slide--bone" data-label="W50 Summary">
+                <aside class="slide-note" hidden>Week 50 브리핑의 3대 핵심 요약입니다. ① 오픈 웨이트의 프런티어 추격(Ergo·M4), ② 온프레미스·FHE·PQC 중심의 신뢰·보안 인프라 경쟁, ③ 신약 스크리닝·디자인 AI·에이전틱 쇼핑으로 확장되는 실전 버티컬 AI 확산으로 요약됩니다.</aside>
                 <header class="topbar">
                     <span>04 / CLOSING SUMMARY</span>
                     <div class="topbar-right">
@@ -3047,7 +3140,16 @@
         <button class="deck-btn" id="prevBtn" aria-label="Previous slide">←</button>
         <span class="deck-counter" id="slideCounter">01 / 27</span>
         <button class="deck-btn" id="nextBtn" aria-label="Next slide">→</button>
+        <button class="notes-toggle" id="notesToggle" title="발표자 노트 보기 (N)" aria-label="Toggle presenter notes">NOTE (N)</button>
     </nav>
+
+    <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+        <div class="notes-drawer-head">
+            <span id="notesSlideLabel">SLIDE NOTE</span>
+            <button class="notes-drawer-close" id="notesClose" aria-label="Close notes">✕</button>
+        </div>
+        <p class="notes-drawer-body" id="notesBody"></p>
+    </aside>
 
     <script>
         /* ===========================================
@@ -3059,6 +3161,10 @@
                 this.slides = Array.from(document.querySelectorAll('.slide'));
                 this.stage = document.getElementById('deckStage');
                 this.counter = document.getElementById('slideCounter');
+                this.notesDrawer = document.getElementById('notesDrawer');
+                this.notesToggle = document.getElementById('notesToggle');
+                this.notesBody = document.getElementById('notesBody');
+                this.notesLabel = document.getElementById('notesSlideLabel');
                 this.currentSlide = 0;
                 this.wheelLock = false;
 
@@ -3067,6 +3173,7 @@
                 this.setupTouchNav();
                 this.setupWheelNav();
                 this.setupButtonNav();
+                this.setupNotesToggle();
                 this.showSlide(0);
             }
 
@@ -3135,6 +3242,37 @@
                 document.getElementById('nextBtn').addEventListener('click', () => this.next());
             }
 
+
+            setupNotesToggle() {
+                if (!this.notesToggle || !this.notesDrawer) return;
+                const toggle = () => {
+                    const isOpen = this.notesDrawer.classList.toggle('open');
+                    this.notesToggle.classList.toggle('active', isOpen);
+                };
+                this.notesToggle.addEventListener('click', toggle);
+                document.getElementById('notesClose').addEventListener('click', () => {
+                    this.notesDrawer.classList.remove('open');
+                    this.notesToggle.classList.remove('active');
+                });
+                document.addEventListener('keydown', (e) => {
+                    if ((e.key === 'n' || e.key === 'N') && e.target.getAttribute('contenteditable') !== 'true') {
+                        e.preventDefault();
+                        toggle();
+                    }
+                });
+            }
+
+            updateNote() {
+                if (!this.notesBody) return;
+                const activeSlide = this.slides[this.currentSlide];
+                const noteEl = activeSlide ? activeSlide.querySelector('.slide-note') : null;
+                const label = activeSlide ? (activeSlide.getAttribute('data-label') || '') : '';
+                const cur = String(this.currentSlide + 1).padStart(2, '0');
+                const tot = String(this.slides.length).padStart(2, '0');
+                this.notesLabel.textContent = `NOTE · ${cur}/${tot} · ${label}`;
+                this.notesBody.textContent = noteEl ? noteEl.textContent.trim() : '';
+            }
+
             next() {
                 if (this.currentSlide < this.slides.length - 1) {
                     this.showSlide(this.currentSlide + 1);
@@ -3157,6 +3295,7 @@
                 const cur = String(this.currentSlide + 1).padStart(2, '0');
                 const tot = String(this.slides.length).padStart(2, '0');
                 this.counter.textContent = `${cur} / ${tot}`;
+                this.updateNote();
             }
         }
 
