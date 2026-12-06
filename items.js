@@ -8,7 +8,8 @@ window.ITEMS = [
     "type": "슬라이드",
     "tags": [],
     "date": "2026-12-07",
-    "thumb": "thumbs/a-20261207-t5jfe1.jpg"
+    "thumb": "thumbs/a-20261207-t5jfe1.jpg",
+    "hidden": true
   },
   {
     "href": "a-20261206-a6sdd7/",
