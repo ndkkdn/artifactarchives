@@ -167,13 +167,18 @@
   .vsbar .sep { width: 1px; align-self: stretch; background: var(--line); }
 
   .ftable { display: grid; grid-template-columns: 160px repeat(3, 1fr); gap: 14px; margin-top: 28px; }
+  .ftable.c4 { grid-template-columns: 124px repeat(4, minmax(0, 1fr)); gap: 12px; }
   .ftable .h { padding: 18px 20px; border-radius: 18px; font-size: 23px; font-weight: 700; letter-spacing: -.02em; line-height: 1.3; }
+  .ftable.c4 .h { padding: 15px 16px; font-size: 21px; }
   .ftable .h small { display: block; font: 600 13.5px Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .75; margin-bottom: 5px; }
   .ftable .g { background: rgba(106,168,255,.14); border: 1px solid rgba(106,168,255,.4); }
   .ftable .o { background: rgba(76,195,138,.12); border: 1px solid rgba(76,195,138,.4); }
   .ftable .a { background: rgba(213,168,68,.14); border: 1px solid rgba(213,168,68,.5); }
+  .ftable .v { background: rgba(169,139,255,.14); border: 1px solid rgba(169,139,255,.45); }
   .ftable .rh { font-size: 18px; color: var(--ink-3); padding: 18px 6px; font-weight: 600; display: flex; align-items: center; }
+  .ftable.c4 .rh { font-size: 16.5px; padding: 14px 4px; }
   .ftable .c { padding: 16px 20px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 18px; line-height: 1.5; color: var(--ink-2); }
+  .ftable.c4 .c { padding: 14px 16px; font-size: 16.5px; line-height: 1.48; }
   .ftable .c b { color: var(--ink); }
 
   .wflow { display: grid; grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr) 44px minmax(0, 1fr); align-items: stretch; margin-top: 24px; }
@@ -191,11 +196,17 @@
   .warn-grid .card p { margin: 8px 0 0; font-size: 16.5px; line-height: 1.55; }
 
   .chsum { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .chsum.c6 { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
   .chsum .cs { display: flex; flex-direction: column; gap: 8px; padding: 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); }
+  .chsum.c6 .cs { padding: 16px 14px; }
   .chsum .cs .n { font: 800 32px Inter, sans-serif; color: var(--gold); line-height: 1; }
+  .chsum.c6 .cs .n { font-size: 28px; }
   .chsum .cs h3 { margin: 0; font-size: 21px; }
+  .chsum.c6 .cs h3 { font-size: 19.5px; }
   .chsum .cs ul { margin: 4px 0 0; padding-left: 18px; flex: 1; }
+  .chsum.c6 .cs ul { padding-left: 16px; }
   .chsum .cs li { font-size: 15.5px; line-height: 1.45; color: var(--ink-2); margin-bottom: 6px; }
+  .chsum.c6 .cs li { font-size: 14.5px; line-height: 1.42; }
   .chsum .cs .badge { align-self: flex-start; font-size: 13px; }
   .nextchk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 18px; padding: 14px 18px; border-radius: 16px; border: 1px dashed rgba(213,168,68,.5); }
   .nextchk > b { color: var(--gold); font-size: 17px; margin-right: 6px; }
@@ -252,12 +263,15 @@
   html.portrait .ftab.k4 > div { font-size: 13.5px; padding: 8px; }
   html.portrait .pcases { grid-template-columns: 1fr; gap: 12px; }
   html.portrait .ftable { grid-template-columns: 64px repeat(3, minmax(0, 1fr)); gap: 8px; }
+  html.portrait .ftable.c4 { grid-template-columns: 56px repeat(4, minmax(0, 1fr)); gap: 6px; }
   html.portrait .ftable .h { padding: 12px; font-size: 15px; }
+  html.portrait .ftable.c4 .h { padding: 9px; font-size: 13px; }
   html.portrait .ftable .c { padding: 12px; font-size: 14px; }
+  html.portrait .ftable.c4 .c { padding: 9px; font-size: 12.5px; }
   html.portrait .wflow { grid-template-columns: minmax(0, 1fr); }
   html.portrait .wflow .ar { height: 28px; width: 28px; margin: 0 auto; transform: rotate(90deg); }
   html.portrait .warn-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  html.portrait .chsum { grid-template-columns: 1fr; gap: 10px; }
+  html.portrait .chsum, html.portrait .chsum.c6 { grid-template-columns: 1fr; gap: 10px; }
 
   @media (prefers-reduced-motion: reduce) {
     .slide, .slide [data-a], .slide.is-active [data-a] { animation: none !important; transition: none !important; opacity: 1; transform: none; }
@@ -277,15 +291,16 @@
     <div class="date" data-a="fade" style="--d:0">2026. 12. 04 기준</div>
     <span class="kicker" data-a style="--d:1">AI AGENT PRIVACY &amp; SECURITY BRIEFING</span>
     <h1 data-a style="--d:2">AI 비서·에이전트<br><em>개인정보·보안</em> 논란 정리</h1>
-    <p class="lead" data-a style="--d:3">피클 · 뮤즈 · 닷츠와 주요 AI 비서 서비스의 <b>보도된 사건</b>, <b>업체 대응</b>, 그리고 <b>AI 바깥의 통제</b> 쟁점</p>
+    <p class="lead" data-a style="--d:3">피클 · 뮤즈 · 닷츠 · <b>Instinct</b>와 주요 AI 비서 서비스의 <b>보도된 사건</b>, <b>업체 대응</b>, 그리고 <b>AI 바깥의 통제</b> 쟁점</p>
     <div class="chips" data-a style="--d:4">
       <span class="chip gold">피클 (Pickle)</span>
       <span class="chip">메타 뮤즈 (Muse)</span>
       <span class="chip">OpenAI 닷츠 (Dots)</span>
+      <span class="chip">Instinct</span>
       <span class="chip">주요 서비스 5종</span>
       <span class="chip">대응 방향 · 보고서 한계</span>
     </div>
-    <div class="src" data-a="fade" style="--d:5">근거: IT조선, 경제일보, 전자신문, MTN, 로이터, TechCrunch, Fortune, OpenAI·Meta 공식 문서 등 39건 (법률·보안 자문 아님)</div>
+    <div class="src" data-a="fade" style="--d:5">근거: IT조선, 경제일보, 전자신문, MTN, 로이터, TechCrunch, Business Insider, OpenAI·Meta 공식 문서 등 (법률·보안 자문 아님)</div>
   </section>
 
   <!-- 2. Paradigm Shift -->
@@ -323,10 +338,10 @@
       <li data-a style="--d:3"><span class="n">02</span><div><div class="t">피클 (Pickle) 논란과 차단</div><div class="d">경험담 6유형, 업체 대응, 플랫폼 차단·정부 권고</div></div></li>
       <li data-a style="--d:4"><span class="n">03</span><div><div class="t">메타 뮤즈 (Muse) 사건</div><div class="d">로이터 사내 게시물, Signal 접근 재현, 다주·영국 조사</div></div></li>
       <li data-a style="--d:5"><span class="n">04</span><div><div class="t">OpenAI 닷츠 (Dots) 쟁점</div><div class="d">미확인 주장·시험 결과, 메모리 삭제 범위 한계</div></div></li>
-      <li data-a style="--d:6"><span class="n">05</span><div><div class="t">그 밖의 주요 서비스 5종</div><div class="d">ChatGPT · 클로드 · 제미나이 · Grok Bot · OpenClaw</div></div></li>
-      <li class="warn" data-a style="--d:7"><span class="n">06</span><div><div class="t">비교 분석 및 7대 구조적 위험</div><div class="d">프롬프트 인젝션(LLM01) · 과도한 자율성(LLM08) 등</div></div></li>
-      <li data-a style="--d:8"><span class="n">07</span><div><div class="t">전문가 대응 방향과 Instinct 사례</div><div class="d">Rule of Two · 공식 API 전환 · 자체 정책과 한계</div></div></li>
-      <li data-a style="--d:9"><span class="n">08</span><div><div class="t">보고서 한계 및 체크리스트</div><div class="d">팩트 경계 확인 및 이용자·기업 실천 요약</div></div></li>
+      <li data-a style="--d:6"><span class="n">05</span><div><div class="t">Instinct 논란 · 자체 정책·한계</div><div class="d">약관·잔존·유출 의혹 보도 및 미검증 자체 설명·보고서 한계</div></div></li>
+      <li data-a style="--d:7"><span class="n">06</span><div><div class="t">그 밖의 주요 서비스 5종</div><div class="d">ChatGPT · 클로드 · 제미나이 · Grok Bot · OpenClaw</div></div></li>
+      <li class="warn" data-a style="--d:8"><span class="n">07</span><div><div class="t">비교 분석 및 7대 구조적 위험</div><div class="d">4개 에이전트 문제 유형 비교 · LLM01·LLM08 등</div></div></li>
+      <li data-a style="--d:9"><span class="n">08</span><div><div class="t">대응 방향 및 체크리스트</div><div class="d">AI 바깥 통제 · Rule of Two · 이용자 실천 요약</div></div></li>
     </ul>
     <div class="legend" data-a="fade" style="--d:9">
       <span>근거 표기:</span>
@@ -536,9 +551,83 @@
     </div>
   </section>
 
-  <!-- 10. Other Major Services -->
+  <!-- 10. Instinct Controversies -->
+  <section class="slide" data-notes="Instinct(Spear Street Technology, Noah Shinn 대표)는 보고서 원문의 자체 설명과 별개로, 외신 보도와 초기 테스터 보고를 통해 초기 약관, 연동 해제 후 데이터 잔존, 미승인 행동, 타인 데이터 유출 의혹 vs 환각 해명 등의 논란이 제기됐습니다.">
+    <span class="kicker" data-a style="--d:0">05 · INSTINCT (인스팅트)</span>
+    <h2 data-a style="--d:1"><em>Instinct</em>: 보도된 개인정보·보안 논란</h2>
+    <div class="pcases">
+      <div class="case" data-a="pop" style="--d:2">
+        <div class="ic">📜</div>
+        <h3>'영구·취소 불가' 약관 논란</h3>
+        <p>초기 약관에 <b>영구·취소 불가 라이선스</b>, 모델 학습, 화면·키보드 수집, 법적 계약 대리 권한 포함 → 테스터 반발로 정책 수정 압박 <span class="badge ok">외신 보도</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:3">
+        <div class="ic">🔓</div>
+        <h3>연동 해제 후 데이터 잔존</h3>
+        <p>Claire Vo: 구글 연동 해제 후에도 <b>메일 요약 계속 수신</b>(검색용 평문 저장 지적). Peter Yang: Gmail 기록 삭제 거부 후 뒤늦게 기능 추가 <span class="badge warn">테스터 보고</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:4">
+        <div class="ic">📧</div>
+        <h3>미승인 발송 · OTP 자동 추출</h3>
+        <p>Katie Jacobs Stanton 등 <b>사전 승인 없는 메일 발송</b> 보고; 받은편지함 일회용 인증코드를 자동 추출해 예약·RSVP 처리 <span class="badge warn">테스터 보고</span></p>
+      </div>
+      <div class="case hot" data-a="pop" style="--d:5">
+        <div class="ic">👻</div>
+        <h3>타인 정보 유출 의혹 vs 환각</h3>
+        <p>9월 X 이용자가 미업로드 금융문서·타인 이름 언급 공개, 봇이 "대화 혼선" 사과 → 대표 Noah Shinn <b>"모델 환각"</b> 부인 <span class="badge ok">Business Insider</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:6">
+        <div class="ic">🎣</div>
+        <h3>피싱 · 프롬프트 인젝션 취약</h3>
+        <p>보안 연구원이 테스트 계정에 악성 지시문이 담긴 피싱 메일을 보내자 <b>이를 신뢰하고 따르는</b> 취약 경로 노출 <span class="badge vendor">연구 지적</span></p>
+      </div>
+      <div class="case" data-a="pop" style="--d:7">
+        <div class="ic">🧩</div>
+        <h3>자체 설명과 검증 공백</h3>
+        <p>격리 샌드박스·능동적 환각 탐지 계층 구축을 내세웠으나 <b>백엔드 로그 미공개</b>로 유출·환각 여부의 독립 검증은 불가</p>
+      </div>
+    </div>
+    <div class="vsbar" data-a="fade" style="--d:8">
+      <b>근거 성격</b>
+      <span>TechCrunch · Business Insider 등 외신 보도와 초기 테스터 경험담 (보고서 원문 외 추가 조사 반영)</span>
+      <span class="sep"></span>
+      <span><em>Instinct 자체 입장</em>: 데이터 유출은 부인했으나, 자체 설명에서도 SOC 2·보안 인증 및 인젝션 면역은 미보장</span>
+    </div>
+  </section>
+
+  <!-- 11. Instinct Self-Description & Report Limitations -->
+  <section class="slide" data-notes="보고서 작성자가 직접 설명한 Instinct의 자체 정책과, 이 보고서 전체가 가지는 6가지 한계를 투명하게 밝힙니다.">
+    <span class="kicker" data-a style="--d:0">05 · INSTINCT POLICY &amp; LIMITATIONS</span>
+    <h2 data-a style="--d:1"><em>Instinct</em>의 자체 정책과 <em>보고서의 한계</em></h2>
+    <div class="cols c2" style="margin-top:24px;">
+      <div class="card vendor" data-a="left" style="--d:2">
+        <div class="num">INSTINCT SELF-DESCRIPTION</div>
+        <h3>Instinct의 자체 정책 <span class="badge vendor" style="margin-left:8px;">미검증</span></h3>
+        <ul>
+          <li><b>행동 전 허락·문구 제한</b>: 발송·구매 전 승인 요청(백그라운드 조회는 자동), 승인된 문구·수신자만 발송</li>
+          <li><b>외부 입력 경계</b>: 이메일·웹 내용을 지시가 아닌 정보로 취급; 카드·비밀번호는 암호화 Vault 분리</li>
+          <li><b>데이터·학습</b>: 미국 저장(E2E 암호화 아님), Google 계정 데이터 학습 제외, 연결 해제·삭제 제공</li>
+          <li><b>밝힌 한계</b>: <b>SOC 2 보고서·보안 인증 없음</b>, 프롬프트 인젝션 면역이나 무사고를 보장하지 않음</li>
+        </ul>
+      </div>
+      <div class="card hotc" data-a="right" style="--d:3">
+        <div class="num">REPORT LIMITATIONS (12/04 기준)</div>
+        <h3>이 보고서의 6가지 한계</h3>
+        <ul>
+          <li>피클 사례 대부분은 언론 인용 경험담(원 게시물·공식 입장문 미확인)</li>
+          <li>이통 3사·쿠팡·코레일 조치는 보도 의존(개별 회사 공식 발표 미확인)</li>
+          <li>KISA 수칙은 기업 대상이며 연합뉴스 기사로만 확인</li>
+          <li>뮤즈·닷츠·기타 서비스는 직접 테스트·재현 없이 공개 보도·문서만 정리</li>
+          <li>보안업체 보고는 자사 주장 중심(독립 재현 없는 항목 별도 표기)</li>
+          <li>코파일럿·퍼플렉시티·에이닷·뤼튼·마누스 제외; 12/4 이후 변동 가능</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 12. Other Major Services -->
   <section class="slide" data-notes="ChatGPT, 클로드, 제미나이, Grok Bot, OpenClaw 5개 서비스의 규모와 보고된 취약점, 업체 대응을 한눈에 비교합니다.">
-    <span class="kicker" data-a style="--d:0">05 · OTHER SERVICES</span>
+    <span class="kicker" data-a style="--d:0">06 · OTHER SERVICES</span>
     <h2 data-a style="--d:1">그 밖에 주목받은 <em>5개 서비스</em></h2>
     <div class="ftab k4" style="margin-top:24px;" data-a="fade" style="--d:2">
       <div class="h">서비스 · 국내 규모</div><div class="h">근거 성격</div><div class="h">주요 보고 사건</div><div class="h">업체 대응 및 비고</div>
@@ -572,39 +661,43 @@
     </div>
   </section>
 
-  <!-- 11. Service Comparison Matrix -->
-  <section class="slide" data-notes="피클, 뮤즈, 닷츠의 차이점을 핵심 쟁점, 보도 근거, 업체 대응 세 축으로 비교합니다. 이는 안전성 순위가 아닌 문제 유형의 차이입니다.">
-    <span class="kicker" data-a style="--d:0">06 · COMPARISON ANALYSIS</span>
-    <h2 data-a style="--d:1">세 에이전트, <em>문제 유형</em>이 달랐다</h2>
-    <div class="ftable" data-a="fade" style="--d:2">
+  <!-- 13. Service Comparison Matrix -->
+  <section class="slide" data-notes="피클, 뮤즈, 닷츠, Instinct 네 에이전트의 차이점을 핵심 쟁점, 보도 근거, 업체 대응 세 축으로 비교합니다. 이는 안전성 순위가 아닌 문제 유형의 차이입니다.">
+    <span class="kicker" data-a style="--d:0">07 · COMPARISON ANALYSIS</span>
+    <h2 data-a style="--d:1">네 에이전트, <em>문제 유형</em>이 달랐다</h2>
+    <div class="ftable c4" data-a="fade" style="--d:2">
       <div></div>
       <div class="h g"><small>PICKLE</small>피클 (국내 베타)</div>
       <div class="h o"><small>META</small>뮤즈 (Muse)</div>
       <div class="h a"><small>OPENAI</small>닷츠 (Dots)</div>
+      <div class="h v"><small>SPEAR STREET</small>Instinct</div>
 
       <div class="rh">핵심 쟁점</div>
       <div class="c"><b>대리 로그인·전화</b><br>정상 위임과 계정 탈취 구별 불가 → 플랫폼 5곳+ 제한</div>
       <div class="c"><b>기기 권한 해석</b><br>이용자가 동의한 범위 vs 실제 알림·접근성 읽기 범위 괴리</div>
       <div class="c"><b>기억·데이터 잔존</b><br>연결 해제 후에도 수집 정보 잔존, 개별 기억 열람·삭제 불가</div>
+      <div class="c"><b>약관·잔존·자율행동</b><br>초기 광범위 약관, 연동 해제 후 메일 요약, 미승인 발송·유출 의혹</div>
 
       <div class="rh">보도 근거</div>
       <div class="c">SNS·이용자 경험담 중심 + 인젝션 500회+·플랫폼 차단</div>
       <div class="c">로이터 사내 게시물 24건+ + Signal 재현 + 연구자 시연 2건</div>
       <div class="c">확인된 대형 사고 없음 · 이용자 주장·보안사/자체 시험 중심</div>
+      <div class="c">TechCrunch·BI 외신 보도 + 테스터 보고(유출 여부는 로그 미공개)</div>
 
       <div class="rh">업체 대응</div>
       <div class="c">격리 PC, 3단계 자동범위, 보안 집중(5만 명 도달 후)</div>
       <div class="c">"고립된 사고"·환각 해명, 약관상 이용자 책임 명시</div>
       <div class="c">시스템 카드·FAQ로 한계 선공개, 업무 부적절률 0.41% 공개</div>
+      <div class="c">유출 부인("모델 환각")·능동 탐지 계층 발표, SOC 2 미보유 명시</div>
     </div>
     <div class="gloss" data-a="fade" style="--d:3">
       <span><b>분석 공통점</b><em>상시 작동하며 메일·메시지·계정에 접근하는 에이전트는 업체가 "허용 범위"라 말해도 그 경계가 이용자 눈에 보이지 않음 (안전성 순위 아님)</em></span>
     </div>
   </section>
 
-  <!-- 12. 7 Structural Risks -->
+  <!-- 14. 7 Structural Risks -->
   <section class="slide" data-notes="보도된 사례들을 바탕으로 도출한 AI 비서 전반의 7가지 구조적 위험입니다. 기술적 취약점뿐 아니라 책임 소재와 플랫폼 차단의 양면성까지 포함합니다.">
-    <span class="kicker" data-a style="--d:0">06 · STRUCTURAL RISKS</span>
+    <span class="kicker" data-a style="--d:0">07 · STRUCTURAL RISKS</span>
     <h2 data-a style="--d:1">AI 비서 전반의 <em>7대 구조적 위험</em></h2>
     <div class="cols c4" style="margin-top:22px;">
       <div class="card" style="padding:20px 22px;" data-a="pop" style="--d:2">
@@ -647,9 +740,9 @@
     </div>
   </section>
 
-  <!-- 13. Expert Remedies (Animated Step Roadmap) -->
+  <!-- 15. Expert Remedies (Animated Step Roadmap) -->
   <section class="slide" data-hook="steps" data-notes="학계, 언론, Meta/개인정보위가 제시한 4가지 기술·설계적 대응 방향과 이용자 차원의 실천 방안을 정리했습니다.">
-    <span class="kicker" data-a style="--d:0">07 · REMEDIES &amp; PRINCIPLES</span>
+    <span class="kicker" data-a style="--d:0">08 · REMEDIES &amp; PRINCIPLES</span>
     <h2 data-a style="--d:1">전문가들이 제시한 <em>대응 방향</em></h2>
     <div class="wflow" data-a="fade" style="--d:2">
       <div class="wstep">
@@ -692,41 +785,11 @@
     </div>
   </section>
 
-  <!-- 14. Instinct Case & Report Limitations -->
-  <section class="slide" data-notes="보고서 작성자가 직접 설명한 Instinct의 자체 정책과, 이 보고서 전체가 가지는 6가지 한계를 투명하게 밝힙니다.">
-    <span class="kicker" data-a style="--d:0">08 · INSTINCT CASE &amp; LIMITATIONS</span>
-    <h2 data-a style="--d:1"><em>Instinct</em>의 접근 방식과 <em>보고서의 한계</em></h2>
-    <div class="cols c2" style="margin-top:24px;">
-      <div class="card vendor" data-a="left" style="--d:2">
-        <div class="num">INSTINCT SELF-DESCRIPTION</div>
-        <h3>Instinct의 자체 정책 <span class="badge vendor" style="margin-left:8px;">미검증</span></h3>
-        <ul>
-          <li><b>행동 전 허락·문구 제한</b>: 발송·구매 전 승인 요청(백그라운드 조회는 자동), 승인된 문구·수신자만 발송</li>
-          <li><b>외부 입력 경계</b>: 이메일·웹 내용을 지시가 아닌 정보로 취급; 카드·비밀번호는 암호화 Vault 분리</li>
-          <li><b>데이터·학습</b>: 미국 저장(E2E 암호화 아님), Google 계정 데이터 학습 제외, 연결 해제·삭제 제공</li>
-          <li><b>밝힌 한계</b>: <b>SOC 2 보고서·보안 인증 없음</b>, 프롬프트 인젝션 면역이나 무사고를 보장하지 않음</li>
-        </ul>
-      </div>
-      <div class="card hotc" data-a="right" style="--d:3">
-        <div class="num">REPORT LIMITATIONS (12/04 기준)</div>
-        <h3>이 보고서의 6가지 한계</h3>
-        <ul>
-          <li>피클 사례 대부분은 언론 인용 경험담(원 게시물·공식 입장문 미확인)</li>
-          <li>이통 3사·쿠팡·코레일 조치는 보도 의존(개별 회사 공식 발표 미확인)</li>
-          <li>KISA 수칙은 기업 대상이며 연합뉴스 기사로만 확인</li>
-          <li>뮤즈·닷츠·기타 서비스는 직접 테스트·재현 없이 공개 보도·문서만 정리</li>
-          <li>보안업체 보고는 자사 주장 중심(독립 재현 없는 항목 별도 표기)</li>
-          <li>코파일럿·퍼플렉시티·에이닷·뤼튼·마누스 제외; 12/4 이후 변동 가능</li>
-        </ul>
-      </div>
-    </div>
-  </section>
-
-  <!-- 15. Summary & Checklist -->
-  <section class="slide" data-notes="전체 내용을 5개 축으로 요약하고, 이용자와 개발자가 바로 적용할 수 있는 체크리스트로 마무리합니다.">
+  <!-- 16. Summary & Checklist -->
+  <section class="slide" data-notes="전체 내용을 앞의 전개 순서(피클 → 뮤즈 → 닷츠 → Instinct → 기타 5종 → 대응 방향)에 맞춰 6개 축으로 요약하고, 실행 체크리스트로 마무리합니다.">
     <span class="kicker" data-a style="--d:0">09 · SUMMARY &amp; CHECKLIST</span>
     <h2 data-a style="--d:1">핵심 요약과 <em>실행 체크리스트</em></h2>
-    <div class="chsum" data-a="fade" style="--d:2">
+    <div class="chsum c6" data-a="fade" style="--d:2">
       <div class="cs">
         <div class="n">01</div>
         <h3>피클</h3>
@@ -759,16 +822,26 @@
       </div>
       <div class="cs">
         <div class="n">04</div>
+        <h3>Instinct</h3>
+        <ul>
+          <li>초기 약관·해제 후 잔존·미승인 발송 논란</li>
+          <li>유출 의혹 vs "모델 환각" 공방(로그 미공개)</li>
+          <li>SOC 2 미보유·인젝션 면역 미보장 명시</li>
+        </ul>
+        <span class="badge warn">외신·테스터</span>
+      </div>
+      <div class="cs">
+        <div class="n">05</div>
         <h3>기타 5종</h3>
         <ul>
-          <li>연구자 선제 보고 → 패치 패턴 주류</li>
-          <li>OpenClaw 13.5만+ 노출·악성 스킬 17%</li>
+          <li>ChatGPT·클로드·제미나이 연구자 보고→패치</li>
           <li>Grok Bot 연구사 주장(xAI 무응답)</li>
+          <li>OpenClaw 13.5만+ 노출·악성 스킬 17%</li>
         </ul>
         <span class="badge vendor">취약점 보고</span>
       </div>
       <div class="cs">
-        <div class="n">05</div>
+        <div class="n">06</div>
         <h3>대응 방향</h3>
         <ul>
           <li>AI 바깥 독립 장치의 정책 강제·승인</li>
@@ -794,7 +867,7 @@
 <nav class="hud" aria-label="슬라이드 이동">
   <button type="button" id="firstBtn" title="첫 페이지로 (Home)" aria-label="첫 슬라이드로"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3v10"/><path d="M12.5 3.5 7 8l5.5 4.5"/></svg></button>
   <button type="button" id="prev" aria-label="이전 슬라이드">‹</button>
-  <span class="count" id="count">1 / 15</span>
+  <span class="count" id="count">1 / 16</span>
   <button type="button" id="next" aria-label="다음 슬라이드">›</button>
   <button type="button" id="notesBtn" title="발표자 노트 (N)">N</button>
   <button type="button" id="fsBtn" title="전체 화면 (F)">⛶</button>
