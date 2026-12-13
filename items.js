@@ -2,6 +2,15 @@
 // 직접 고칠 때도 JSON 형식(따옴표 붙은 키)을 유지해 주세요.
 window.ITEMS = [
   {
+    "href": "a-20261214-1merfu/",
+    "title": "AI WEEKLY W51 REPORT",
+    "desc": "",
+    "type": "슬라이드",
+    "tags": [],
+    "date": "2026-12-14",
+    "thumb": "thumbs/a-20261214-1merfu.jpg"
+  },
+  {
     "href": "a-20261207-t5jfe1/",
     "title": "AI AGENT PRIVACY & SECURITY BRIEFING",
     "desc": "AI 비서·에이전트 개인정보·보안 논란 정리\n피클 · 뮤즈 · 닷츠와 주요 AI 비서 서비스의 보도된 사건, 업체 대응, 그리고 AI 바깥의 통제 쟁점",
