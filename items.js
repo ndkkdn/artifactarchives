@@ -7,7 +7,7 @@ window.ITEMS = [
     "desc": "",
     "type": "슬라이드",
     "tags": [],
-    "date": "2026-12-14",
+    "date": "2026-12-16",
     "thumb": "thumbs/a-20261214-1merfu.jpg",
     "hidden": true
   },
