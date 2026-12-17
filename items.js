@@ -8,8 +8,7 @@ window.ITEMS = [
     "type": "슬라이드",
     "tags": [],
     "date": "2026-12-16",
-    "thumb": "thumbs/a-20261214-1merfu.jpg",
-    "hidden": true
+    "thumb": "thumbs/a-20261214-1merfu.jpg"
   },
   {
     "href": "a-20261207-t5jfe1/",
