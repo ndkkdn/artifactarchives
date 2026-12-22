@@ -17,7 +17,7 @@ window.ITEMS = [
     "desc": "ai-weekly-w52-v2",
     "type": "슬라이드",
     "tags": [],
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "thumb": "thumbs/a-20261221-wya2wg.jpg"
   },
   {
