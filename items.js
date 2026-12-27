@@ -2,6 +2,16 @@
 // 직접 고칠 때도 JSON 형식(따옴표 붙은 키)을 유지해 주세요.
 window.ITEMS = [
   {
+    "href": "a-20261228-9p7uxd/",
+    "title": "ai-weekly-2027-w1",
+    "desc": "ai-weekly-2027-w1",
+    "type": "슬라이드",
+    "tags": [],
+    "date": "2026-12-28",
+    "thumb": "thumbs/a-20261228-9p7uxd.jpg",
+    "hidden": true
+  },
+  {
     "href": "a-20261221-zk5mao/",
     "title": "ai-weekly-w52-v0",
     "desc": "",
