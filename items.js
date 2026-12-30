@@ -26,7 +26,8 @@ window.ITEMS = [
     "type": "슬라이드",
     "tags": [],
     "date": "2026-12-22",
-    "thumb": "thumbs/a-20261221-wya2wg.jpg"
+    "thumb": "thumbs/a-20261221-wya2wg.jpg",
+    "hidden": true
   },
   {
     "href": "a-20261214-1merfu/",
